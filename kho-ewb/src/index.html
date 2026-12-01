@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho EWB – Nhập Xuất Tồn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*@CSS*/
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Kho EWB · Nhập – Xuất – Tồn</h1><p class="sub" id="sub">Đang tải dữ liệu kho…</p></div>
+    <div class="acts">
+      <button class="pri" data-new="nhap">+ Phiếu nhập</button>
+      <button class="pri" data-new="xuat">+ Phiếu xuất</button>
+      <button class="pri" data-new="san">+ San bia</button>
+      <button class="pri" data-new="chiet">+ Chiết bồn</button>
+      <button data-new="huy">+ Hủy hàng</button>
+      <button id="exp" hidden>Tải Excel</button>
+      <button id="theme" title="Đổi nền sáng / tối" aria-label="Đổi giao diện sáng tối">Nền: Tự động</button>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <details class="run" id="runbox">
+    <summary class="lab">Biểu đồ hạn dùng các lô bia còn trong kho <small id="runsum"></small></summary>
+    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Biểu đồ hạn dùng các lô bia còn hàng"></svg><div class="tip" id="tip"></div></div>
+  </details>
+</div></header>
+<div class="shell">
+<nav class="side" aria-label="Chức năng"><div class="tabs" role="tablist" id="tabs">
+  <p class="grp">Báo cáo tồn kho</p>
+  <button data-v="tong-quan">Tổng quan</button><button data-v="ton-bia">Tồn bia</button><button data-v="ton-lo">Tồn theo lô</button><button data-v="ton-nvl">Tồn NVL</button><button data-v="nxt">NXT theo tháng</button>
+  <p class="grp">Phiếu kho</p>
+  <button data-v="nhap">Nhập kho</button><button data-v="xuat">Xuất kho</button><button data-v="san">San bia</button><button data-v="huy">Hủy hàng</button>
+  <p class="grp">Sản xuất</p>
+  <button data-v="bon">Tank</button><button data-v="cong-thuc">Công thức</button>
+  <p class="grp">Danh mục</p>
+  <button data-v="ma-hang">Mã hàng</button><button data-v="ton-dau">Nhập tồn đầu</button>
+</div></nav>
+<main class="band"><div class="wrap">
+  <p class="msg" id="msg"></p>
+  <div id="view"></div>
+</div></main>
+</div>
+<footer class="band"><div class="wrap">Dữ liệu ban đầu lấy từ file TON1.2_v12.xlsx (NHẬP, XUẤT, HỦY HÀNG, MÃ HÀNG). Tồn kho, trạng thái lô và NXT được tính lại tự động từ các phiếu. Ngưỡng cảnh báo hạn dùng: <input id="thr" type="number" min="1" style="width:5.5em;min-height:36px"> ngày.</div></footer>
+
+<dialog id="dlg"><form id="frm" novalidate></form></dialog>
+
+<script type="application/json" id="items">/*@ITEMS*/</script>
+<script>
+{
+/*@JS*/
+}
+</script>
+</body>
+</html>
