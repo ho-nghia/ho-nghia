@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function canRead() { return signedIn() && role() in ['admin', 'thukho', 'xem']; }
+    function canWrite() { return signedIn() && role() in ['admin', 'thukho']; }
+
+    // tài khoản: tự tạo hồ sơ ở trạng thái "cho" (chờ duyệt); chỉ quản lý được đổi vai trò
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // ĐỔI email dưới đây thành email của người quản lý (giống adminEmail trong config.js)
+      allow create: if signedIn() && request.auth.uid == uid && (request.resource.data.role == 'cho'
+                    || (request.resource.data.role == 'admin' && request.auth.token.email == 'QUAN_LY@EMAIL.COM'));
+      allow update, delete: if isAdmin();
+    }
+    // dữ liệu kho: xem = admin/thủ kho/chỉ xem; ghi = admin/thủ kho
+    match /{col}/{id} {
+      allow read: if col != 'users' && canRead();
+      allow write: if col != 'users' && canWrite();
+    }
+  }
+}
