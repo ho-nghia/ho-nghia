@@ -45,17 +45,31 @@ auth.onAuthStateChanged(async u=>{
     const me={uid:u.uid,email:u.email,...d.data()};window.EWB_USER=me;
     if(me.role==='cho'||me.role==='khoa'){authScreen(`<h1>Kho EWB</h1><p>Tài khoản <b>${esc(u.email)}</b> ${me.role==='cho'?'đang <b>chờ quản lý duyệt</b>. Nhờ quản lý vào mục "Người dùng" để cấp quyền, rồi tải lại trang.':'đã bị khóa.'}</p><div class="row"><button id="aReload">Tải lại</button><button id="aOut">Đăng xuất</button></div>`);
       $('#aReload').onclick=()=>location.reload();$('#aOut').onclick=()=>auth.signOut();return}
-    hideAuth();resolveReady();const tryBar=()=>document.querySelector('header .acts')?userBar(me):setTimeout(tryBar,200);tryBar()}
+    hideAuth();resolveReady();if(me.role==='admin')setTimeout(bkReminder,3000);else document.head.insertAdjacentHTML('beforeend','<style>.card.reset{display:none!important}</style>');const tryBar=()=>document.querySelector('header .acts')?userBar(me):setTimeout(tryBar,200);tryBar()}
   catch(e){authScreen(`<h1>Kho EWB</h1><p class="err">Không đọc được tài khoản: ${esc(e.message)}</p><button id="aOut">Đăng xuất</button>`);$('#aOut').onclick=()=>auth.signOut()}});
+const BK_COLS=['nhap','xuat','huy','san','mahang','bon','bonlog','congthuc','thaythe','kegle','bonluutru','luhu','vokeg'];
+let lastBk=null;const lastTxt=()=>lastBk?`Lần sao lưu gần nhất: <b>${new Date(lastBk.ts).toLocaleString('vi-VN')}</b> (${esc(lastBk.by||'')}).`:'<b>Chưa sao lưu lần nào.</b>';
+async function backup(){const out={};for(const c of BK_COLS){const s=await fs.collection(c).get();if(s.docs.length)out[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]))}
+  const n=Object.values(out).reduce((a,o)=>a+Object.keys(o).length,0),d=new Date(),stamp=d.toISOString().slice(0,10);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download=`kho-ewb-saoluu-${stamp}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  lastBk={ts:Date.now(),by:window.EWB_USER.email,n};await fs.doc('baocao/saoluu').set(lastBk);$('#ewbBkNote')?.remove();return n}
+async function bkReminder(){try{const d=await fs.doc('baocao/saoluu').get();lastBk=d.exists?d.data():null}catch(e){}
+  if(lastBk&&Date.now()-lastBk.ts<7*864e5)return;
+  document.body.insertAdjacentHTML('beforeend',`<div id="ewbBkNote" style="position:fixed;right:16px;bottom:16px;z-index:8000;max-width:340px;background:var(--bg,#fff);border:1px solid var(--line,#e8ebef);border-left:4px solid var(--soon,#b45309);border-radius:10px;padding:12px 14px;font-size:14px;box-shadow:0 8px 24px #0002">
+   ${lastBk?'Đã hơn 7 ngày chưa sao lưu dữ liệu kho.':'Chưa có bản sao lưu dữ liệu kho nào.'}<div style="display:flex;gap:8px;margin-top:8px"><button class="pri" id="bkNow">Tải bản sao lưu</button><button id="bkLater">Để sau</button></div></div>`);
+  $('#bkNow').onclick=async e=>{e.target.disabled=true;e.target.textContent='Đang tải…';try{await backup()}catch(x){alert('Không sao lưu được: '+x.message)}};$('#bkLater').onclick=()=>$('#ewbBkNote').remove()}
 async function usersPanel(){const p=document.createElement('div');p.id='ewbPanel';document.body.appendChild(p);
   const draw=async()=>{const us=(await fs.collection('users').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.role==='cho'?0:1)-(b.role==='cho'?0:1)||String(a.email).localeCompare(b.email));
     p.innerHTML=`<div class="box"><div class="bar"><h2>Người dùng</h2><button id="pClose">Đóng</button></div>
      <p class="note">Người mới tự đăng ký sẽ ở trạng thái <b>Chờ duyệt</b>. Chọn vai trò rồi bấm Lưu.</p>
      <div class="scroll"><table><thead><tr><th>Email</th><th>Tên</th><th>Vai trò</th><th></th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.ten||'')}</td><td><select data-u="${esc(u.id)}">${Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${k===u.role?'selected':''}>${t}</option>`).join('')}</select></td><td><button data-save="${esc(u.id)}">Lưu</button></td></tr>`).join('')}</tbody></table></div>
+     <div class="bar" style="margin-top:12px"><h2>Sao lưu dữ liệu</h2><button class="pri" id="pBackup">Tải bản sao lưu</button></div>
+     <p class="note">Tải toàn bộ dữ liệu kho về máy thành 1 file .json. Nên tải mỗi tuần và cất ở Google Drive / máy khác. Khi mất dữ liệu, dùng mục "Nhập dữ liệu sao lưu" bên dưới với file này để khôi phục. ${lastTxt()}</p>
      <div class="bar" style="margin-top:12px"><h2>Nhập dữ liệu sao lưu</h2></div>
      <p class="note">Chọn file sao lưu (.json) để chép toàn bộ phiếu, tank, mã hàng… vào website. Dữ liệu cùng mã sẽ bị ghi đè. Chỉ cần làm 1 lần khi chuyển từ bản cũ.</p>
      <div class="row" style="display:flex;gap:8px;align-items:center"><input type="file" id="pFile" accept=".json"><span id="pImp" class="note" style="margin:0"></span></div></div>`;
     p.querySelector('#pClose').onclick=()=>p.remove();
+    p.querySelector('#pBackup').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Đang tải…';try{await backup();b.textContent='Đã tải xong'}catch(x){alert('Không sao lưu được: '+x.message);b.disabled=false;b.textContent='Tải bản sao lưu'}};
     p.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,r=p.querySelector(`select[data-u="${id}"]`).value;
       if(id===window.EWB_USER.uid&&r!=='admin'&&!confirm('Bạn đang hạ quyền chính mình, sẽ mất quyền quản lý. Tiếp tục?'))return;
       b.disabled=true;try{await fs.collection('users').doc(id).update({role:r});b.textContent='Đã lưu'}catch(e){alert('Không lưu được: '+e.message);b.disabled=false}});
