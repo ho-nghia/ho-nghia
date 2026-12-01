@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 *.zip
 kho-ewb-saoluu-*.json
+kho-ewb/dist-web/config.js
+kho-ewb/dist-web/firestore.rules
