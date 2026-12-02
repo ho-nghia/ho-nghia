@@ -36,9 +36,21 @@ function computeTodo(){const T=[],add=(cap,muc,viec,ct,tab,ext={})=>T.push({cap,
   // bia hư chờ xử lý
   for(const L of C.lots)if(L.bad>0)T.push({cap:1,muc:'Bia hư',viec:`Bia hư chờ xử lý: ${L.sku} ${L.lo}`,ct:`${IT.get(L.sku)?.ten||''} · ${num(L.bad)} ${IT.get(L.sku)?.dvt||''} hư (${L.badNote}). Lập phiếu hủy hoặc xuất trả, không xuất bán.`,tab:'ton-lo',sku:L.sku,lo:L.lo,ton:L.bad});
   return T.sort((a,b)=>a.cap-b.cap||a.muc.localeCompare(b.muc,'vi'))}
+// hiển thị gọn: 1 dòng / việc = tên hàng · lô — điều cần biết — việc phải làm (chi tiết đầy đủ khi rê chuột / chạm giữ)
+// tên ngắn cho bia: "Bia lon 500ml x 12 Trifecta IPA" → "Trifecta IPA · lon 500"
+function shortBia(sku){const t=String(IT.get(sku)?.ten||sku),m=t.match(/\b(lon|chai)\s*(\d+)\s*ml/i),pk=isKeg(sku)?packName(sku):m?m[1].toLowerCase()+' '+m[2]:'';
+  const n=(t.includes(' - ')?t.slice(t.indexOf(' - ')+3):t.replace(/^bia\s+/i,'').replace(/^(lon|chai|keg)\s*\d*\s*(ml|l)?\s*(x\s*\d+)?\s*/i,'')).trim()||t;return pk?`${n} · ${pk}`:n}
+function todoShort(t){const it=IT.get(t.sku),dv=it?.dvt||'',nm=t.sku?(isBia(t.sku)?shortBia(t.sku):it?.ten||t.sku):'';
+  if(t.muc==='Bia hư')return{n:nm,lo:t.lo,d:`${num(t.ton)} ${dv} hư`,a:'Hủy / xuất trả'};
+  if(t.muc==='Hạn dùng'){const L=C.lots.find(l=>l.sku===t.sku&&l.lo===t.lo),d=L?.d??0,q=`${num(t.ton)} ${dv}`;
+    return d<0?{n:nm,lo:t.lo,d:`quá hạn ${-d} ngày · ${q}`,a:'Hủy'}:{n:nm,lo:t.lo,d:`còn ${d} ngày · ${q}`,a:d<=30?'Xuất ngay':'Ưu tiên xuất'}}
+  if(t.muc==='Số liệu')return/^Tồn âm/.test(t.viec)?{n:nm,d:`âm ${num(r3(C.sk.get(t.sku)?.t||0))} ${dv}`,a:'Kiểm tra phiếu'}:{n:nm,lo:t.lo,d:'thiếu HSD',a:'Bổ sung HSD'};
+  if(t.bons)return{n:t.viec,d:t.bons.join(', '),a:'Nạp mẻ mới'};
+  if(t.thieu)return{n:t.viec,d:`thiếu ${t.thieu.length} loại NVL`,a:'Đặt mua'};
+  return{n:t.viec,d:'',a:''}}
 function todoPanel(){const T=C.todo||[];if(!T.length)return`<div class="card todo" style="margin-bottom:28px"><h3>Việc cần làm hôm nay</h3><p class="note" style="margin:0">Không có việc gì cần xử lý. Kho ổn.</p></div>`;
-  const cnt=k=>T.filter(t=>t.cap===k).length,row=t=>`<li>${tag(CAP[t.cap])} <a href="#${t.tab}"><b>${esc(t.viec)}</b></a><br><span>${esc(t.ct)}</span></li>`;
-  return`<div class="card todo" style="margin-bottom:28px"><h3>Việc cần làm hôm nay · ${cnt(1)} gấp · ${cnt(2)} sắp tới · ${cnt(3)} theo dõi</h3><ul>${T.slice(0,12).map(row).join('')}</ul>${T.length>12?`<details><summary>Xem thêm ${T.length-12} việc</summary><ul>${T.slice(12).map(row).join('')}</ul></details>`:''}</div>`}
+  const cnt=k=>T.filter(t=>t.cap===k).length,row=t=>{const x=todoShort(t);return`<li class="c${t.cap}" title="${esc(t.viec+' — '+t.ct)}"><a href="#${t.tab}"><span class="tn"><b>${esc(x.n)}</b>${x.lo?`<small>${esc(x.lo)}</small>`:''}</span><span class="td">${esc(x.d)}</span>${x.a?`<em>${esc(x.a)}</em>`:''}</a></li>`};
+  return`<div class="card todo" style="margin-bottom:28px"><h3>Việc cần làm hôm nay ${[1,2,3].map(k=>cnt(k)?`<span class="tc c${k}">${cnt(k)} ${CAP[k][0].toLowerCase()}</span>`:'').join('')}</h3><ul>${T.slice(0,12).map(row).join('')}</ul>${T.length>12?`<details><summary>Xem thêm ${T.length-12} việc</summary><ul>${T.slice(12).map(row).join('')}</ul></details>`:''}</div>`}
 let todoLast=null,todoTimer=0;
 function queueTodo(){if(!S.db||!S.write||Object.keys(S.got).length<COLS.length)return;const snap={ngay:todayISO(),nguong_hsd:thr,dem:{gap:0,sap_toi:0,theo_doi:0},
     tong_quan:{lo_het_han:C.lots.filter(l=>l.t>0&&l.d!==null&&l.d<0).length,lo_sap_het_han:C.lots.filter(l=>l.t>0&&l.d!==null&&l.d>=0&&l.d<=thr).length,
