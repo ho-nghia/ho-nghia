@@ -491,6 +491,9 @@ td.nm{min-width:12em}
 @media(min-width:761px) and (max-width:900px){.tabs button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;margin-right:6px}.tabs .cnt{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:99px;background:var(--paper)}}
 span.nw{white-space:nowrap}td.n{white-space:nowrap}
 @media(min-width:901px){.tabs button{min-height:36px!important}.tabs .grp{margin:14px 12px 4px!important}nav.side{padding-top:10px!important}}
+.lgd.pick-l button small{font-size:11px;opacity:.7;margin-left:2px}
+@media(max-width:760px){body:is([data-v=ton-bia],[data-v=ton-lo]) #view .lgd.pick-l{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:2px 14px}.lgd.pick-l button{flex:none;height:34px!important}}
+@media(max-width:760px){body:is([data-v=ton-bia],[data-v=ton-nvl]) .stack td{box-shadow:none!important;border:0!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -770,6 +773,10 @@ const nvlCat=n=>NVLK[n]||'x';
 const NVLG=Object.entries(NVLK).map(([n,k])=>[k,n]);
 const BIAK={'Bia Chai':'chai','Bia lon':'lon','Bia Keg':'keg30','Bán Thành Phẩm':'btp','Bia':'gc'};
 const tableXL=(c,r,o)=>table(c,r,{xl:1,...o});
+// nút chọn nhanh loại hàng bia (Bia chai, Keg20, Keg30, Bia lon…): bấm để lọc, bấm lại để bỏ
+const lotPick=skus=>{const n=new Map();for(const s of skus){const k=lotCat(s);n.set(k,(n.get(k)||0)+1)}
+  return`<div class="lgd pick-l"><button type="button" class="lgb" data-lcat="" aria-pressed="${!F.lcat}">Tất cả</button>${LOTG.filter(([k])=>n.get(k)||F.lcat===k).map(([k,t])=>`<button type="button" class="lgb rg-${k}" data-lcat="${k}" aria-pressed="${F.lcat===k}">${esc(t)} <small>${num(n.get(k)||0)}</small></button>`).join('')}</div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lcat]');if(!b)return;const k=b.dataset.lcat;F.lcat=(k&&F.lcat===k)?'':k;render()});
 const legend=(a,clk)=>clk?`<div class="lgd"><button type="button" class="lgb" data-nhom="" aria-pressed="${!F.nhom}">Tất cả</button>${a.map(([k,n])=>`<button type="button" class="lgb rg-${k}" data-nhom="${esc(n)}" aria-pressed="${F.nhom===n}">${esc(n)}</button>`).join('')}</div>`:`<div class="lgd">${a.map(([k,n])=>`<span class="rg-${k}">${esc(n)}</span>`).join('')}</div>`;
 // nhập/xuất/tồn đầu kỳ trong khoảng [m0,m1): theo SKU hoặc theo SKU+lô (gồm phiếu san, trừ hủy)
 function period(m0,m1,byLot){const a=new Map(),g=k=>{if(!a.has(k))a.set(k,{dau:0,n:0,x:0});return a.get(k)},K=(s,l)=>byLot?s+'|'+(l||''):s;
@@ -842,18 +849,19 @@ const V={
     const st=!(a.n||a.sr)?['Chưa phát sinh','t-mute']:a.t<=0?['Hết hàng','t-mute']:ls.some(l=>l.st[0]==='Đã hết hạn')?['Có lô hết hạn','t-bad']:ls.some(l=>l.st[0]==='Sắp hết hạn')?['Có lô sắp hết hạn','t-soon']:['Bình thường','t-ok'];
     return{...i,...a,nlo:ls.length,hsd:ls[0]?.hsd,st,c:chu(i.sku)}})
    .filter(r=>(!F.nhom||r.nhom===F.nhom)&&(!F.chu||r.c===F.chu)&&(F.zero||r.n>0||r.sr>0)&&match(r,r.sku,r.ten));
+  const all=[...rows];rows.splice(0,rows.length,...rows.filter(r=>!F.lcat||lotCat(r.sku)===F.lcat));
   const foot={n:0,sr:0,x:0,sv:0,h:0,t:0};rows.forEach(r=>{for(const k in foot)foot[k]+=r[k]});
   return`<div class="bar"><h2>Tồn kho bia</h2>${search()}<select id="nhom">${opts(nhoms(true),F.nhom,'Tất cả nhóm')}</select><select id="chu">${opts(CHU,F.chu,'Tất cả chủ hàng')}</select><label class="note" style="margin:0"><input type="checkbox" id="zero" ${F.zero?'checked':''} style="min-height:auto"> Hiện mã chưa phát sinh</label>
   <span style="display:inline-flex;gap:6px;align-items:center"><label class="note" style="margin:0">Ngày báo cáo <input type="date" id="pdfday" value="${esc(repDay())}" style="min-height:40px"></label><button class="pri" id="tbpdf">Xuất PDF tồn bia</button><button class="pri" id="tbxls">Xuất Excel tồn bia</button></span></div>
-  <p class="note">Tồn = Nhập + Nhập sau san − Xuất − Xuất đi san − Hủy. Tổng cộng các đơn vị khác nhau (thùng, keg) chỉ để đối chiếu.</p>
+  ${lotPick(all.length?[...all].map(r=>r.sku):[])}<p class="note">Tồn = Nhập + Nhập sau san − Xuất − Xuất đi san − Hủy. Tổng cộng các đơn vị khác nhau (thùng, keg) chỉ để đối chiếu.</p>
   ${table([{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>r.ten},{h:'ĐVT',f:r=>r.dvt},{h:'Nhóm',cls:'gi',f:r=>r.nhom},{h:'Chủ hàng',f:r=>r.c},{h:'Tổng nhập',n:1,k:'n',cls:'cl-g',f:r=>r.n},{h:'Nhập san',n:1,k:'sr',cls:'cl-g',f:r=>r.sr},{h:'Tổng xuất',n:1,k:'x',cls:'cl-o',f:r=>r.x},{h:'Xuất san',n:1,k:'sv',cls:'cl-o',f:r=>r.sv},{h:'Hủy',n:1,k:'h',cls:'cl-o',f:r=>r.h},{h:'Tồn hiện tại',n:1,k:'t',cls:'cl-b',html:r=>`<b>${num(r.t)}</b>`},{h:'Số lô còn',n:1,cls:'cl-y',f:r=>r.nlo},{h:'HSD gần nhất',d:1,cls:'cl-y',f:r=>dmy(r.hsd)},{h:'Tình trạng',html:r=>tag(r.st)},{h:'Lý do nhập',f:r=>r.ld?[...r.ld].join('; '):''}],rows,{foot,xl:1,stk:1,row:r=>'rg-'+(BIAK[r.nhom]||'x')})}`;
 },
 'ton-lo'(){
-  const P=period(F.month+'-01',addMonths(F.month+'-01',1),true);const rows=C.lots.map(l=>{const p=P.get(l.sku+'|'+l.lo)||{dau:0,n:0,x:0};return{...l,dau:p.dau,pn:p.n,px:p.x,cuoi:p.dau+p.n-p.x}}).filter(l=>(F.zero||l.t>0||l.dau||l.pn||l.px)&&(!F.st||l.st[0]===F.st)&&(!F.chu||chu(l.sku)===F.chu)&&match(l,l.sku,l.lo,IT.get(l.sku)?.ten)).sort((a,b)=>a.sku.localeCompare(b.sku)||(a.hsd||'').localeCompare(b.hsd||''));
+  const P=period(F.month+'-01',addMonths(F.month+'-01',1),true);const rows=C.lots.map(l=>{const p=P.get(l.sku+'|'+l.lo)||{dau:0,n:0,x:0};return{...l,dau:p.dau,pn:p.n,px:p.x,cuoi:p.dau+p.n-p.x}}).filter(l=>(F.zero||l.t>0||l.dau||l.pn||l.px)&&(!F.st||l.st[0]===F.st)&&(!F.chu||chu(l.sku)===F.chu)&&(!F.lcat||lotCat(l.sku)===F.lcat)&&match(l,l.sku,l.lo,IT.get(l.sku)?.ten)).sort((a,b)=>a.sku.localeCompare(b.sku)||(a.hsd||'').localeCompare(b.hsd||''));
   const sm={};for(const l of C.lots)if(l.t>0){sm[l.st[0]]=sm[l.st[0]]||[0,0];sm[l.st[0]][0]++;sm[l.st[0]][1]+=l.t}
   const foot={n:0,sr:0,x:0,sv:0,h:0,t:0,nn:0,xx:0,dau:0,pn:0,px:0,cuoi:0};rows.forEach(r=>{for(const k in foot)if(k in r)foot[k]+=r[k];foot.nn+=r.n+r.sr;foot.xx+=r.x+r.sv});
   return`<div class="bar"><h2>Nhập – Xuất – Tồn bia theo lô</h2>${search()}<input type="month" id="month" value="${esc(F.month)}" title="Tháng báo cáo"><select id="st">${opts(['Còn hạn','Sắp hết hạn','Đã hết hạn','Đã xuất hết'],F.st,'Tất cả trạng thái')}</select><select id="chu">${opts(CHU,F.chu,'Tất cả chủ hàng')}</select><label class="note" style="margin:0"><input type="checkbox" id="zero" ${F.zero?'checked':''} style="min-height:auto"> Hiện lô đã xuất hết</label></div>
-  ${huBanner()}<p class="note">Các cột <b>có màu</b> (Tồn đầu kỳ → Nhập → Xuất → Tồn cuối kỳ) tính theo tháng đã chọn. Các cột xám và Trạng thái tính đến hôm nay. Mỗi loại hàng một màu.</p>${legend(LOTG)}<p class="note">${Object.entries(sm).map(([k,v])=>`${esc(k)}: ${v[0]} lô / ${num(v[1])}`).join(' · ')}</p>
+  ${huBanner()}<p class="note">Các cột <b>có màu</b> (Tồn đầu kỳ → Nhập → Xuất → Tồn cuối kỳ) tính theo tháng đã chọn. Các cột xám và Trạng thái tính đến hôm nay. Mỗi loại hàng một màu.</p>${lotPick(C.lots.filter(l=>F.zero||l.t>0).map(l=>l.sku))}<p class="note">${Object.entries(sm).map(([k,v])=>`${esc(k)}: ${v[0]} lô / ${num(v[1])}`).join(' · ')}</p>
   ${table([{h:'Mã SKU',cls:'gi',f:r=>r.sku},{h:'Tên hàng',cls:'gi',f:r=>IT.get(r.sku)?.ten||''},{h:'Lô',cls:'gi',f:r=>r.lo},{h:'Nhập từ',f:r=>[...r.tu].join(', ')},{h:'NSX',d:1,f:r=>dmy(r.nsx)},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Còn (ngày)',n:1,f:r=>r.d},{h:'Tồn đầu kỳ',n:1,k:'dau',cls:'cl-b',f:r=>r.dau},{h:'Nhập trong kỳ',n:1,k:'pn',cls:'cl-g',f:r=>r.pn},{h:'Xuất trong kỳ',n:1,k:'px',cls:'cl-o',f:r=>r.px},{h:'Tồn cuối kỳ',n:1,k:'cuoi',cls:'cl-p',html:r=>`<b>${num(r.cuoi)}</b>`},{h:'Tổng nhập',n:1,k:'nn',cls:'cl-x',f:r=>r.n+r.sr},{h:'Tổng xuất',n:1,k:'xx',cls:'cl-x',f:r=>r.x+r.sv},{h:'Hủy',n:1,k:'h',cls:'cl-x',f:r=>r.h},{h:'Tồn hiện tại',n:1,k:'t',cls:'cl-x',html:r=>`<b>${num(r.t)}</b>`},{h:'Trạng thái',html:r=>tag(r.st)+(r.bad>0?' '+tag([`${num(r.bad)} hư`,'t-bad']):'')},{h:'Lý do nhập',f:r=>[...(r.ld||[])].join('; ')},...(S.write&&S.db?[{h:'',html:r=>r.t>0?`<div class="act"><button class="del b-void" data-new="baohu" data-sku="${esc(r.sku)}" data-lo="${esc(r.lo)}">Báo hư</button></div>`:''}]:[])],rows,{foot,xl:1,stk:1,row:r=>'rg-'+lotCat(r.sku)})}`+huTable();
 },
 'ton-nvl'(){const NP=period(F.month+'-01',addMonths(F.month+'-01',1),false);
