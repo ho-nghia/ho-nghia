@@ -919,17 +919,28 @@ V['cong-thuc']=()=>{
   else{
     h+=table([{h:'Công thức',f:r=>r.ten},{h:'Bia',f:r=>r.bia||''},{h:'Mẻ chuẩn (L)',n:1,f:r=>r.batch},{h:'Ngày lên men',n:1,f:r=>r.ngaylm},{h:'Thành phần',html:r=>CAT.map((c,i)=>{const k=(r.nvl||[]).filter(n=>catOfN(n)===c).length;return k?`<span class="tag ${CATK[i]}" style="margin:1px">${c} ${k}</span>`:''}).join(' ')},{h:'Ghi chú',f:r=>r.ghichu||''},
       ...(w?[{h:'',html:r=>`<div class="act"><button data-new="ct" data-id="${esc(r.id)}">Sửa</button><button data-new="ct" data-copy="${esc(r.id)}">Nhân bản</button><button class="del" data-del="congthuc" data-id="${esc(r.id)}">Xóa</button></div>`}]:[])],cts);
-    const ct=cts.find(c=>c.id===F.ct)||cts[0];F.ct=ct.id;const lit=+F.lit>0?+F.lit:n0(ct.batch),me=+F.me>0?+F.me:1;
-    const rows=duToan(ct,lit,me),thieu=rows.filter(r=>r.thieu>0);
-    h+=`<div class="bar" style="margin-top:28px"><h2>Dự toán nguyên liệu</h2>
-      <select id="ctsel" aria-label="Công thức">${cts.map(c=>`<option value="${esc(c.id)}" ${c.id===ct.id?'selected':''}>${esc(c.ten)}</option>`).join('')}</select>
-      <label class="note" style="margin:0">Lít / mẻ <input id="ctlit" type="number" min="1" step="any" list="litopts" value="${esc(F.lit||lit)}" style="width:7.5em"></label>
-      <datalist id="litopts">${[...new Set([n0(ct.batch),1500,3000,4500,6000,...C.bon.map(b=>n0(b.dungtich))].filter(Boolean))].sort((a,b)=>a-b).map(v=>`<option value="${v}">${num(v)} L</option>`).join('')}</datalist>
-      <label class="note" style="margin:0">Số mẻ <input id="ctme" type="number" min="1" value="${me}" style="width:5em"></label>
-      ${w?`<button class="pri" data-new="nau" data-ct="${esc(ct.id)}" data-lit="${lit}">Lập phiếu nấu 1 mẻ</button>`:''}</div>
-      <p class="note">Định mức theo mẻ chuẩn ${num(ct.batch)} L × (${num(lit)} / ${num(ct.batch)}) × ${me} mẻ. ${thieu.length?`<b class="t-bad">${thieu.length} NVL không đủ tồn</b>; xem cột gợi ý thay thế.`:'<b class="t-ok">Đủ toàn bộ NVL trong kho.</b>'}</p>`;
+    // kế hoạch nấu: nhiều loại bia, mỗi loại có lít/mẻ và số mẻ riêng
+    const plan=ctPlan(cts),agg=new Map();
+    for(const p of plan){const ct=cts.find(c=>c.id===p.ct);for(const r of duToan(ct,p.lit,p.me)){
+      if(!agg.has(r.sku))agg.set(r.sku,{sku:r.sku,cat:r.cat,it:r.it,need:0,ds:[]});const a=agg.get(r.sku);a.need=r3(a.need+r.need);a.ds.push([ct.bia||ct.ten,r.need])}}
+    const rows=[...agg.values()].map(a=>{const ton=tonOf(a.sku),thieu=r3(a.need-ton);return{...a,ton,con:r3(ton-a.need),thieu,
+      subs:subsOf(a.sku).map(s=>({...s,it:IT.get(s.sku),ton:tonOf(s.sku),can:thieu>0?r3(thieu*n0(s.tyle||1)):0}))}}),thieu=rows.filter(r=>r.thieu>0);
+    const totLit=plan.reduce((s,p)=>s+p.lit*p.me,0),litOpts=[...new Set([...cts.map(c=>n0(c.batch)),1500,3000,4500,6000,...C.bon.map(b=>n0(b.dungtich))].filter(Boolean))].sort((a,b)=>a-b);
+    h+=`<div class="bar" style="margin-top:28px"><h2>Dự toán nguyên liệu</h2><button id="plAdd">+ Thêm loại bia</button></div>
+      <datalist id="litopts">${litOpts.map(v=>`<option value="${v}">${num(v)} L</option>`).join('')}</datalist>
+      <div class="scroll" style="max-height:none"><table class="plan"><thead><tr><th>#</th><th>Công thức / bia</th><th class="n">Lít / mẻ</th><th class="n">Số mẻ</th><th class="n">Tổng lít</th><th></th></tr></thead><tbody>
+      ${plan.map((p,i)=>{const ct=cts.find(c=>c.id===p.ct);return`<tr><td>${i+1}</td>
+        <td><select id="pl${i}ct" data-pi="${i}" data-pf="ct" aria-label="Công thức">${cts.map(c=>`<option value="${esc(c.id)}" ${c.id===p.ct?'selected':''}>${esc(c.ten)}${c.bia&&c.bia!==c.ten?' · '+esc(c.bia):''}</option>`).join('')}</select></td>
+        <td class="n"><input id="pl${i}lit" data-pi="${i}" data-pf="lit" type="number" min="1" step="any" list="litopts" value="${esc(p.rawLit??p.lit)}" style="width:7.5em"></td>
+        <td class="n"><input id="pl${i}me" data-pi="${i}" data-pf="me" type="number" min="1" step="1" value="${esc(p.rawMe??p.me)}" style="width:5em"></td>
+        <td class="n"><b>${num(r3(p.lit*p.me))}</b></td>
+        <td><div class="act nw">${w?`<button class="b-edit" data-new="nau" data-ct="${esc(ct.id)}" data-lit="${p.lit}">Lập phiếu nấu 1 mẻ</button>`:''}${plan.length>1?`<button class="del b-del" data-plrm="${i}">Bỏ</button>`:''}</div></td></tr>`}).join('')}
+      </tbody><tfoot><tr><td></td><td>Tổng ${plan.length} loại bia</td><td></td><td class="n">${num(plan.reduce((s,p)=>s+p.me,0))}</td><td class="n">${num(r3(totLit))}</td><td></td></tr></tfoot></table></div>
+      <p class="note" style="margin-top:8px">Mỗi dòng: định mức mẻ chuẩn × (lít/mẻ ÷ mẻ chuẩn) × số mẻ, rồi cộng dồn NVL của tất cả các loại bia. ${thieu.length?`<b class="t-bad">${thieu.length} NVL không đủ tồn</b>; xem cột gợi ý thay thế.`:'<b class="t-ok">Đủ toàn bộ NVL trong kho.</b>'}</p>`;
     const subHtml=r=>r.subs.length?r.subs.map(s=>`<div><b>${esc(s.sku)}</b> ${esc(s.it?.ten||'')} · ${pct(s.tyle)} · tồn ${num(s.ton)}${r.thieu>0?` · cần ${num(s.can)} ${s.ton>=s.can?'<span class="t-ok">đủ</span>':'<span class="t-bad">thiếu</span>'}`:''}</div>`).join(''):(r.thieu>0?'<span class="t-mute">Chưa khai báo thay thế</span>':'');
-    const dcols=[{h:'Mã NVL',f:r=>r.sku},{h:'Tên',f:r=>r.it?.ten||'Mã chưa có'},{h:'ĐVT',f:r=>r.it?.dvt||''},{h:'Định mức',n:1,f:r=>r.sl},{h:'Cần',n:1,html:r=>`<b>${num(r.need)}</b>`},{h:'Tồn',n:1,f:r=>r.ton},{h:'Còn sau nấu',n:1,f:r=>r.con},
+    const dcols=[{h:'Mã NVL',f:r=>r.sku},{h:'Tên',f:r=>r.it?.ten||'Mã chưa có'},{h:'ĐVT',f:r=>r.it?.dvt||''},
+      ...(plan.length>1?[{h:'Dùng cho',html:r=>r.ds.map(([b,q])=>`<div>${esc(b)}: ${num(q)}</div>`).join('')}]:[]),
+      {h:'Cần',n:1,html:r=>`<b>${num(r.need)}</b>`},{h:'Tồn',n:1,f:r=>r.ton},{h:'Còn sau nấu',n:1,f:r=>r.con},
       {h:'Trạng thái',html:r=>tag(r.thieu>0?[`Thiếu ${num(r.thieu)}`,'t-bad']:r.con<r.need*0.2?['Đủ – sắp hết','t-soon']:['Đủ','t-ok'])},{h:'Gợi ý thay thế',html:subHtml}];
     CAT.forEach((c,i)=>{const rs=rows.filter(r=>catOfN(r)===c);if(!rs.length)return;const tt=rs.reduce((s,r)=>s+r.need,0),u=[...new Set(rs.map(r=>r.it?.dvt).filter(Boolean))];
       h+=`<div class="cath ${CATK[i]}">${c} <small>${rs.length} NVL${u.length===1?` · tổng cần ${num(r3(tt))} ${esc(u[0])}`:''}${rs.some(r=>r.thieu>0)?' · <b class="t-bad">có NVL thiếu</b>':''}</small></div>`+table(dcols,rs)});
@@ -941,10 +952,19 @@ V['cong-thuc']=()=>{
     ...(w?[{h:'',html:r=>`<div class="act"><button data-new="tt" data-id="${esc(r.id)}">Sửa</button><button class="del" data-del="thaythe" data-id="${esc(r.id)}">Xóa</button></div>`}]:[])],tts);
   return h;
 };
-let ctT=0;
-$('#view').addEventListener('input',e=>{const t=e.target;clearTimeout(ctT);if(t.id==='ctsel'){F.ct=t.value;F.lit='';render()}
-  else if(t.id==='ctlit'||t.id==='ctme'){F[t.id==='ctlit'?'lit':'me']=t.value;if(+t.value>0)ctT=setTimeout(render,700)}});
-$('#view').addEventListener('change',e=>{const t=e.target;if(t.id==='ctlit'||t.id==='ctme'){clearTimeout(ctT);render()}});
+// kế hoạch dự toán (nhiều loại bia) – nhớ trên máy
+let ctT=0;F.plan=null;try{F.plan=JSON.parse(localStorage.getItem('ewb-plan')||'null')}catch(e){}
+const planSave=()=>{try{localStorage.setItem('ewb-plan',JSON.stringify(F.plan.map(({ct,lit,me})=>({ct,lit,me}))))}catch(e){}};
+function ctPlan(cts){if(!Array.isArray(F.plan)||!F.plan.length)F.plan=[{ct:cts[0].id}];
+  for(const p of F.plan){const ct=cts.find(c=>c.id===p.ct)||cts[0];p.ct=ct.id;p.lit=+p.lit>0?+p.lit:n0(ct.batch);p.me=+p.me>0?Math.round(+p.me):1}
+  return F.plan}
+$('#view').addEventListener('input',e=>{const t=e.target;if(t.dataset.pi===undefined||!F.plan)return;clearTimeout(ctT);const p=F.plan[+t.dataset.pi];if(!p)return;
+  if(t.dataset.pf==='ct'){p.ct=t.value;p.lit=0;delete p.rawLit;planSave();render();return}
+  const k=t.dataset.pf;p['raw'+(k==='lit'?'Lit':'Me')]=t.value;if(+t.value>0){p[k]=+t.value;planSave();ctT=setTimeout(()=>{delete p.rawLit;delete p.rawMe;render()},700)}});
+$('#view').addEventListener('change',e=>{const t=e.target;if(t.dataset.pi!==undefined&&t.dataset.pf!=='ct'){clearTimeout(ctT);const p=F.plan?.[+t.dataset.pi];if(p){delete p.rawLit;delete p.rawMe}render()}});
+$('#view').addEventListener('click',e=>{if(e.target.id==='plAdd'){const cts=[...S.congthuc].sort((a,b)=>String(a.ten).localeCompare(String(b.ten),'vi')),used=new Set((F.plan||[]).map(p=>p.ct));
+    const nx=cts.find(c=>!used.has(c.id))||cts[0];(F.plan=F.plan||[]).push({ct:nx.id});planSave();render();return}
+  const rm=e.target.closest('[data-plrm]');if(rm){F.plan.splice(+rm.dataset.plrm,1);planSave();render()}});
 
 // ---------- nút trên từng dòng: sửa / xóa / hủy phiếu ----------
 function rowAct(col,r){const del=`<button class="del b-del" data-del="${esc(col)}" data-id="${esc(r.id)}" title="Xóa riêng dòng này">Xóa</button>`;
