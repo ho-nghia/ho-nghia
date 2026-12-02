@@ -22,7 +22,7 @@ function computeBon(){
   for(const r of S.nhap)if(r.bon&&by.has(r.bon))by.get(r.bon).ev.push({id:r.id,ngay:r.ngay,ts:r.ts||0,loai:'chiet',lit:-r3(litre(r.sku)*n0(r.sl)),so:r.so,ghi:`${r.sku} · lô ${r.lo||''} × ${num(r.sl)}`});
   for(const b of out){b.ev.sort((x,y)=>(x.ngay||'').localeCompare(y.ngay||'')||x.ts-y.ts);let lv=0,me=null;
     for(const e of b.ev){const prev=lv;lv=r3(lv+e.lit);e.lv=lv;
-      if(e.loai==='nap'){if(!me||prev<=0.5)me={so:e.so,bia:e.src.bia,ngay:e.ngay,ngaysan:e.src.ngaysan,congthuc:e.src.congthuc,nap:e.lit,chiet:0,hao:0};else me.nap=r3(me.nap+e.lit)}
+      if(e.loai==='nap'){if(!me||prev<=0.5)me={so:e.so,chu:e.src.chuhang||'',bia:e.src.bia,ngay:e.ngay,ngaysan:e.src.ngaysan,congthuc:e.src.congthuc,nap:e.lit,chiet:0,hao:0};else me.nap=r3(me.nap+e.lit)}
       else if(me){if(e.loai==='chiet'||e.loai==='kegle')me.chiet=r3(me.chiet-e.lit);else me.hao=r3(me.hao-e.lit)}
       if(lv<=0.5&&e.loai!=='nap')me=null}
     b.level=Math.max(0,lv);b.raw=lv;b.me=me;const cap=n0(b.dungtich);b.pct=cap?b.level/cap:0;
@@ -46,17 +46,17 @@ V['bon']=()=>{
   const w=S.write&&S.db;
   let h=`<div class="bar"><h2>Tank chứa bia</h2>${w?`<button class="pri" data-new="nau">+ Phiếu nấu (nạp bồn)</button><button class="pri" data-new="chiet">+ Phiếu chiết</button><button data-new="hao">Hao hụt / điều chỉnh</button><button data-new="kegle">+ Tạo keg lẻ</button><button data-new="bon">+ Thêm bồn</button>`:''}</div>`;
   if(!bs.length)return h+`<div class="empty">Chưa có bồn nào. Bấm “+ Thêm bồn”, gõ tên ví dụ <b>F1-F8</b> và dung tích để tạo nhanh nhiều bồn.</div>`+archTable();
-  h+=`<p class="note">${num(bs.length)} bồn · ${dang} bồn đang chứa · tổng <b>${num(r3(tot))} L</b> bia trong bồn. Vạch chia mỗi 500 L, số ghi ở các mốc 1.500 – 3.000 – 4.500 – 6.000 L; đường gạch “nạp” là mực lúc nạp mẻ.</p><div class="tanks">`;
+  h+=`<p class="note">${num(bs.length)} bồn · ${dang} bồn đang chứa (EW ${bs.filter(b=>bOwn(b)==='EW').length} · GIA CÔNG ${bs.filter(b=>bOwn(b).startsWith('GIA')).length}) · TRỐNG ${bs.length-dang} · tổng <b>${num(r3(tot))} L</b> bia trong bồn. Vạch chia mỗi 500 L, số ghi ở các mốc 1.500 – 3.000 – 4.500 – 6.000 L; đường gạch “nạp” là mực lúc nạp mẻ.</p><div class="tanks">`;
   for(const b of bs){const me=b.me,evs=[...b.ev].reverse();
     h+=`<div class="tank" id="tk-${esc(b.ten)}"><div>${gauge(b)}</div><div>
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;align-items:baseline"><h3>${esc(b.ten)}</h3>${tag(b.st)}</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;align-items:baseline"><h3>${esc(b.ten)}</h3><span>${ownTag(b)} ${tag(b.st)}</span></div>
       <div class="big">${num(r3(b.level))} <small style="font-size:16px">/ ${num(b.dungtich)} L</small></div>
       <div class="meter"><i style="width:${Math.min(100,b.pct*100).toFixed(1)}%"></i></div>${tankMile(b)}
       <dl>${me?`<dt>Bia</dt><dd>${esc(me.bia||'—')}</dd><dt>Mẻ</dt><dd>${esc(me.so||'')}</dd><dt>Ngày nạp</dt><dd>${dmy(me.ngay)} (${b.tuoi} ngày)</dd>
         <dt>Sẵn sàng chiết</dt><dd>${me.ngaysan?dmy(me.ngaysan):'—'}</dd><dt>Đã nạp</dt><dd>${num(me.nap)} L</dd><dt>Đã chiết</dt><dd>${num(me.chiet)} L</dd><dt>Hao hụt</dt><dd>${num(me.hao)} L${me.nap?` (${(me.hao/me.nap*100).toFixed(1)}%)`:''}</dd>`
         :`<dt>Trạng thái</dt><dd>Sẵn sàng nạp mẻ mới</dd>`}${b.ghichu?`<dt>Ghi chú</dt><dd>${esc(b.ghichu)}</dd>`:''}</dl></div>
       ${w?`<div class="acts">${b.level>0.5?`<button class="pri" data-new="chiet" data-bon="${esc(b.ten)}">Chiết</button>`:`<button class="pri" data-new="nau" data-bon="${esc(b.ten)}">Nạp mẻ</button>`}<button data-new="hao" data-bon="${esc(b.ten)}">Hao / điều chỉnh</button><button data-new="bon" data-id="${esc(b.id)}">Sửa / đổi tên</button>${!b.ev.length?`<button class="del" data-del="bon" data-id="${esc(b.id)}">Xóa</button>`:''}</div>`:''}
-      <details><summary>Lịch sử bồn (${b.ev.length})</summary>${b.ev.length?`<div class="scroll" style="margin-top:6px"><table><thead><tr><th>Ngày</th><th>Việc</th><th>Số phiếu</th><th class="n">Lít</th><th class="n">Còn</th><th>Chi tiết</th>${w?'<th></th>':''}</tr></thead><tbody>${evs.map(e=>`<tr><td class="d">${dmy(e.ngay)}</td><td>${evName[e.loai]||esc(e.loai)}</td><td>${esc(e.so||'')}</td><td class="n">${e.lit>0?'+':''}${num(e.lit)}</td><td class="n">${num(e.lv)}</td><td>${esc(e.ghi)}</td>${w?`<td><div class="act nw">${e.loai==='chiet'&&e.so?`<button class="b-pdf" data-pdf="${esc(e.so)}">PDF</button>`:''}${e.so?`<button class="del b-void" data-delso="${esc(e.so)}">Hủy phiếu</button>`:e.loai!=='chiet'?`<button class="del b-del" data-del="bonlog" data-id="${esc(e.id)}">Xóa</button>`:''}</div></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="note">Chưa có phát sinh.</p>'}</details></div>`}
+      <details><summary>Lịch sử bồn (${b.ev.length})</summary>${b.ev.length?`<div class="scroll" style="margin-top:6px"><table><thead><tr><th>Ngày</th><th>Việc</th><th class="n">Lít</th><th class="n">Còn</th><th>Chi tiết</th>${w?'<th></th>':''}</tr></thead><tbody>${evs.map(e=>`<tr><td class="d">${dmy(e.ngay)}</td><td>${evName[e.loai]||esc(e.loai)}</td><td class="n">${e.lit>0?'+':''}${num(e.lit)}</td><td class="n">${num(e.lv)}</td><td>${esc(e.ghi)}</td>${w?`<td><div class="act nw">${e.loai==='chiet'&&e.so?`<button class="b-pdf" data-pdf="${esc(e.so)}">PDF</button>`:''}${e.so?`<button class="del b-void" data-delso="${esc(e.so)}">Hủy phiếu</button>`:e.loai!=='chiet'?`<button class="del b-del" data-del="bonlog" data-id="${esc(e.id)}">Xóa</button>`:''}</div></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="note">Chưa có phát sinh.</p>'}</details></div>`}
   return h+'</div>'+archTable();
 };
 // ---------- công thức + dự toán ----------

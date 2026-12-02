@@ -1,3 +1,5 @@
+// bấm nhóm trong chú thích màu → lọc theo nhóm đó (bấm lại để bỏ lọc)
+$('#view').addEventListener('click',e=>{const g=e.target.closest('[data-nhom]');if(!g)return;const n=g.dataset.nhom;F.nhom=(n&&F.nhom===n)?'':n;render()});
 // ---------- delete with in-page confirm ----------
 $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Chắc chắn?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Xóa'}},4000);return}
@@ -39,7 +41,7 @@ const block=(k,title,n,paste)=>`<div class="sec">${esc(title)}<button type="butt
 const FORMS={
 nhap:()=>`<h2>Phiếu nhập kho</h2><div class="f">
  <label>Ngày nhập<input type="date" name="ngay" required value="${todayISO()}"></label>
- <label>Số phiếu<input name="so" value="${esc(nextSo('nhap',todayISO()))}"></label>
+ <label style="display:none">Số phiếu<input name="so" value="${esc(nextSo('nhap',todayISO()))}"></label>
  <label>Loại nhập<select name="loainhap"><option value="tp">Thành phẩm / NVL (vào kho)</option><option value="btpcl">Bán thành phẩm chai/lon (chưa dán nhãn)</option><option value="btp">Bán thành phẩm (bia vào tank)</option></select></label>
  <label>Chủ hàng<select name="chuhang"><option value="EW">EW</option><option value="TOUCAN">TOUCAN</option><option value="MÙA">MÙA</option><option value="WARNING ZONE">WZ (Warning Zone)</option></select></label>
  <label>Nhập từ<input name="tu" list="nguon" required placeholder="CBB, ABA, KH, VL, nhà cung cấp…"></label>
@@ -52,7 +54,7 @@ nhap:()=>`<h2>Phiếu nhập kho</h2><div class="f">
  <p class="hint" style="margin-top:6px">Nhập NSX là tự điền Lô (L+yymmdd) và HSD theo hạn dùng của mã hàng. NVL có thể bỏ trống Lô/NSX/HSD. Ô mã chỉ gợi ý hàng của chủ hàng đã chọn.</p></div>${skuList()}${dl('nguon',NGUON)}`,
 xuat:()=>`<h2>Phiếu xuất kho</h2><div class="f">
  <label>Ngày xuất<input type="date" name="ngay" required value="${todayISO()}"></label>
- <label>Số phiếu<input name="so" value="${esc(nextSo('xuat',todayISO()))}"></label>
+ <label style="display:none">Số phiếu<input name="so" value="${esc(nextSo('xuat',todayISO()))}"></label>
  <label>Khách hàng / Nơi nhận<input name="kh" list="khs" required></label>
  <label>PO<input name="po"></label>
  <label class="w">Lý do / Ghi chú<input name="lydo" placeholder="VD: Nấu bia WIT 4500L, giao gia công…"></label></div>
@@ -60,7 +62,7 @@ xuat:()=>`<h2>Phiếu xuất kho</h2><div class="f">
  <p class="hint" style="margin-top:6px">Bia để Lô "Tự động" thì hệ thống tự chia số lượng vào các lô có HSD gần nhất trước (FIFO).</p>${skuList()}${dl('khs',KH)}`,
 san:()=>{const kls=C.kl.filter(k=>k.con>0);return`<h2>Phiếu san bia</h2><div class="f f3">
  <label>Ngày san<input type="date" name="ngay" required value="${todayISO()}"></label>
- <label>Số phiếu<input name="so" value="${esc(nextSo('san',todayISO()))}"></label>
+ <label style="display:none">Số phiếu<input name="so" value="${esc(nextSo('san',todayISO()))}"></label>
  <label>Ghi chú<input name="ghichu" placeholder="VD: san keg50 sang keg20"></label></div>
  <div class="two"><section class="half out">${block('vao','Xuất đi san',1)}
  <div class="f" style="margin-top:8px"><label>Keg lẻ dùng thêm<select name="klma"><option value="">— không dùng —</option>${kls.map(k=>`<option value="${esc(k.ma)}">${esc(k.ma)} · ${esc(k.sku)} · còn ${num(k.con)} L</option>`).join('')}</select></label>
@@ -71,7 +73,7 @@ san:()=>{const kls=C.kl.filter(k=>k.con>0);return`<h2>Phiếu san bia</h2><div c
  <p class="hint" id="sanTxt" style="margin:10px 0 0;font-size:15px"></p><div class="sum" id="sum"></div>${kegList()}<datalist id="raskus"></datalist>`},
 huy:()=>{const kls=C.kl.filter(k=>k.con>0);return`<h2>Phiếu hủy hàng</h2><div class="f">
  <label>Ngày hủy<input type="date" name="ngay" required value="${todayISO()}"></label>
- <label>Số biên bản<input name="bb"></label>
+ 
  <label class="w">Hủy loại<select name="kind"><option value="hang">Hàng trong kho (bia / NVL)</option><option value="kl" ${kls.length?'':'disabled'}>Keg lẻ (tính bằng lít)</option></select></label>
  <div class="w" id="g-hang" style="display:contents"><label class="w">Mã SKU<input name="sku" list="skus" autocomplete="off"></label><p class="hint" id="info"></p>
  <label class="w">Lô<select name="lo"><option value="">—</option></select></label><label>Số lượng<input type="number" name="sl" step="any" min="0"></label></div>
@@ -157,13 +159,23 @@ frm.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){ad
 frm.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON')return;e.preventDefault();
   const row=e.target.closest('.ln');if(row&&e.target.name==='sl'&&row===row.parentElement.lastElementChild){const k=[...row.classList].find(c=>LN[c]);addLine(k,true)}});
 // xuất 1 bộ NVL với ghi chú "Nấu bia X 4500L" → tự lưu công thức "X - 01" nếu bia X chưa có công thức
-async function autoCT(fd,ls){try{if(!ls.length||ls.some(l=>isBia(l.sku)))return;const t=`${fd.lydo||''} ${fd.ghichu||''}`,m=t.match(/n[aấâ]u\s+(?:bia\s+|mẻ\s+)*(.+)/i);if(!m)return;
-  const bia=m[1].replace(/\b\d[\d.,]*\s*(l|lít|lit)\b.*$/i,'').replace(/[\s\-–·,:;.]+$/,'').trim();if(!bia)return;
-  const k=flN(bia);if(S.congthuc.some(c=>flN(c.ten)===k||flN(c.ten).startsWith(k+' -')||flN(c.bia)===k))return;
+// lưu công thức từ 1 bộ NVL: mỗi lần nấu với bộ NVL khác công thức đã có thì thêm bản mới (“Tên - 02”…); trùng thì thôi
+async function saveCT(bia,lit,ngaylm,ls,fd){try{
+  const k=flN(bia),nv=new Map();for(const l of ls)nv.set(l.sku,r3((nv.get(l.sku)||0)+n0(l.sl)));if(!nv.size)return;
+  const batch=lit||1000,same=S.congthuc.filter(c=>flN(c.bia)===k||flN(c.ten)===k||flN(c.ten).startsWith(k+' -'));
+  const dup=same.some(c=>{const f=batch/(n0(c.batch)||1),a=new Map((c.nvl||[]).map(x=>[x.sku,n0(x.sl)*f]));return a.size===nv.size&&[...nv].every(([s,q])=>a.has(s)&&Math.abs(a.get(s)-q)<=Math.max(0.01,q*0.01))});
+  if(dup)return;
+  let n=same.length+1;while(S.congthuc.some(c=>c.ten===`${bia} - ${String(n).padStart(2,'0')}`))n++;
+  const ten=`${bia} - ${String(n).padStart(2,'0')}`;
+  await S.db.collection('congthuc').add({ten,bia,batch,ngaylm:ngaylm||14,nvl:[...nv].map(([sku,sl])=>({sku,sl})),ghichu:`Tự lưu từ phiếu nấu ${fd.so||''} ngày ${dmy(fd.ngay)}${lit?'':' · chưa ghi số lít, tạm tính mẻ 1.000 L'}`,ts:Date.now()});
+  setTimeout(()=>msg(`Đã tự lưu công thức “${ten}” (xem ở mục Công thức).`),400)}catch(e){}}
+async function autoCT(fd,ls){try{if(!ls.length||ls.some(l=>isBia(l.sku)))return;
+  const t=[fd.lydo,fd.ghichu,fd.kh].filter(Boolean).join(' · ').normalize('NFC');if(!/\bnau\b/.test(flN(t)))return;
+  const cl=s=>String(s||'').replace(/\b\d[\d.,]*\s*(l|lít|lit)\b.*$/i,'').replace(/\s*[–—-]\s*b[ồo]n.*$/i,'').replace(/^[\s\-–·,:;.]+|[\s\-–·,:;.]+$/g,'').trim();
+  const m=t.match(/n[aàáảãạăắằẳẵặâấầẩẫậu]u\s+(?:(?:bia|mẻ|me)\s+)*([^·]*)/i);
+  let bia=cl(m?m[1]:'');if(!bia&&fd.lydo&&!/\bnau\b/.test(flN(fd.lydo)))bia=cl(fd.lydo);if(!bia)bia='Bia nấu '+dmy(fd.ngay);
   const lm=t.match(/(\d[\d.,]*)\s*(l|lít|lit)\b/i),lit=lm?+lm[1].replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'):0;
-  const nv=new Map();for(const l of ls)nv.set(l.sku,r3((nv.get(l.sku)||0)+l.sl));
-  const ten=`${bia} - 01`;await S.db.collection('congthuc').add({ten,bia,batch:lit||1000,ngaylm:14,nvl:[...nv].map(([sku,sl])=>({sku,sl})),ghichu:`Tự tạo từ phiếu xuất ${fd.so||''} ngày ${dmy(fd.ngay)}${lit?'':' · chưa ghi số lít, tạm tính mẻ 1.000 L'}`,ts:Date.now()});
-  setTimeout(()=>msg(`Đã tự lưu công thức mới “${ten}” từ phiếu xuất NVL (xem ở mục Công thức).`),400)}catch(e){}}
+  await saveCT(bia,lit,14,ls,fd)}catch(e){}}
 async function saveMany(col,recs){const b=$('#save');let i=0,bad=null;
   for(let k=0;k<recs.length&&!bad;k+=10){b.textContent=`Đang lưu ${Math.min(k+10,recs.length)}/${recs.length}…`;
     for(const r of await Promise.allSettled(recs.slice(k,k+10).map(r=>S.db.collection(col).add(r))))if(r.status==='fulfilled')i++;else bad=bad||r.reason}

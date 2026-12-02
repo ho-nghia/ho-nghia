@@ -14,7 +14,7 @@ function mHome(){const w=S.write&&S.db;
   <div class="mseg">${[['all','Tất cả'],['bia','Bia'],['nvl','NVL'],['han','Sắp hết hạn']].map(([k,t])=>`<button type="button" data-mseg="${k}" class="${F.mseg===k?'on':''}">${t}</button>`).join('')}</div>
   <div class="msrch"><span>🔍</span><input id="mq" type="search" inputmode="search" autocomplete="off" placeholder="Tra cứu: tên, mã, lô… vd ipa keg" value="${esc(F.mq)}"></div>
   <div class="mlist" id="mres">${mRes()}</div>
-  ${mWarn()}${C.bon.length?`<div class="mh"><b>Tank</b><a href="#bon">Xem chi tiết</a></div><div class="vgrid mv">${C.bon.map(vessel).join('')}</div>`:''}${mToday()}
+  ${mWarn()}${C.bon.length?`<div class="mh"><b>Tank</b><a href="#bon">Xem chi tiết</a></div>${vgroups('mv')}`:''}${mToday()}
   <button type="button" class="mmore" id="tqmore">Xem báo cáo tổng quan đầy đủ</button></section>`}
 function mRes(){const q=F.mq.trim().toLowerCase(),tk=q.split(/\s+/).filter(Boolean),seg=F.mseg;
   const lotsBy=new Map();for(const l of C.lots)if(l.t>0){if(!lotsBy.has(l.sku))lotsBy.set(l.sku,[]);lotsBy.get(l.sku).push(l)}

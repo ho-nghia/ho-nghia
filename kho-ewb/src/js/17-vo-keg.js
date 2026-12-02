@@ -33,7 +33,7 @@ V['vo-keg']=()=>{const c=vkCalc(),w=S.write&&S.db,cell=(v,neg)=>`<td class="n"${
     ...(w?[{h:'',html:r=>vkSum(r.v)>0?`<div class="act"><button class="b-edit" data-new="vokeg" data-loai="nhan" data-kh="${esc(r.ten)}">Nhận vỏ</button></div>`:''}]:[])],c.khs)}
   <p class="note" style="margin-top:6px">Số âm = khách trả nhiều hơn số đã xuất trên sổ (vỏ khách giữ từ trước khi dùng trang). Dùng "Khách giữ đầu kỳ" để khai báo.</p>
   <div class="bar" style="margin-top:24px"><h2>Phiếu vỏ keg</h2></div>
-  ${table([{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},{h:'Loại',html:r=>tag([VKL[r.loai]||r.loai,r.loai==='nhan'?'t-ok':r.loai==='huy'?'t-bad':'t-mute'])},{h:'Khách / nơi nhận',f:r=>r.kh||''},
+  ${table([{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Loại',html:r=>tag([VKL[r.loai]||r.loai,r.loai==='nhan'?'t-ok':r.loai==='huy'?'t-bad':'t-mute'])},{h:'Khách / nơi nhận',f:r=>r.kh||''},
     ...VKZ.map(s=>({h:`${s}L`,n:1,f:r=>n0(r['s'+s])+n0(r['h'+s])||''})),{h:'Trong đó hỏng',f:r=>VKZ.filter(s=>n0(r['h'+s])).map(s=>`${n0(r['h'+s])}×${s}L`).join(', ')},{h:'Ghi chú',f:r=>r.ghichu||''},
     ...(w?[{h:'',html:r=>`<div class="act"><button class="del b-del" data-del="vokeg" data-id="${esc(r.id)}">Xóa</button></div>`}]:[])],[...(S.vokeg||[])].sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||(b.ts||0)-(a.ts||0)))}`;
   return h};
@@ -41,7 +41,7 @@ FORMS.vokeg=c=>{const l=c.loai||'nhan',v=vkCalc(),khs=[...new Set([...v.khs.map(
   return`<h2>Phiếu vỏ keg</h2><div class="f">
   <label>Loại<select name="loai">${Object.entries(VKL).map(([k,t])=>`<option value="${k}" ${k===l?'selected':''}>${t}</option>`).join('')}</select></label>
   <label>Ngày<input type="date" name="ngay" value="${todayISO()}" required></label>
-  <label>Số phiếu<input name="so" value="${esc(nextSo('vokeg',todayISO()))}"></label>
+  <label style="display:none">Số phiếu<input name="so" value="${esc(nextSo('vokeg',todayISO()))}"></label>
   <label id="vkKhL">Khách hàng / nơi nhận<input name="kh" list="vkkhs" value="${esc(c.kh||'')}" autocomplete="off"></label>
   <p class="hint" id="vkInfo"></p>
   ${VKZ.map(s=>`<label>Keg ${s}L <span class="vkg">(tốt)</span><input type="number" name="s${s}" min="0" step="1"></label>`).join('')}

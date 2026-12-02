@@ -1,8 +1,9 @@
 // ---------- form: phiếu nấu (xuất NVL + nạp bồn) ----------
 FORMS.nau=c=>`<h2>Phiếu nấu bia · nạp bồn</h2><div class="f">
-  <label>Ngày nấu<input type="date" name="ngay" required value="${todayISO()}"></label><label>Số phiếu<input name="so" value="${esc(nextSo('nau',todayISO()))}"></label>
+  <label>Ngày nấu<input type="date" name="ngay" required value="${todayISO()}"></label><label style="display:none">Số phiếu<input name="so" value="${esc(nextSo('nau',todayISO()))}"></label>
   <label>Bồn nạp vào<select name="bon"><option value="">— chọn bồn —</option>${bonOpts(c.bon)}</select></label>
   <label>Công thức<select name="ct"><option value="">— không dùng —</option>${S.congthuc.map(x=>`<option value="${esc(x.id)}" ${x.id===c.ct?'selected':''}>${esc(x.ten)} (${num(x.batch)} L)</option>`).join('')}</select></label>
+  <label>Chủ hàng<select name="chuhang">${CHU.map(x=>`<option value="${esc(x)}">${x==='EW'?'EW':'Gia công · '+esc(x)}</option>`).join('')}</select></label>
   <label>Tên bia<input name="bia" required list="bias" placeholder="VD: East West Pale Ale"></label>
   <label>Số lít nạp vào bồn<input type="number" name="lit" step="any" min="0" required value="${esc(c.lit||'')}"></label>
   <label>Số ngày lên men / ủ<input type="number" name="ngaylm" min="0" value="14"></label><label>Ghi chú<input name="ghichu"></label></div>
@@ -28,13 +29,13 @@ frm.addEventListener('click',e=>{const b=e.target.closest('[data-sub],[data-spli
   frm.dataset.auto='0';nauHints()});
 SUBMIT.nau=async(fd,save)=>{const b=C.bon.find(x=>x.ten===fd.bon),lit=+fd.lit;if(!b)throw'Chọn bồn nạp vào.';if(!(lit>0))throw'Nhập số lít nạp vào bồn.';if(!fd.bia)throw'Điền tên bia.';
   if(b.level+lit>n0(b.dungtich)+1e-6)throw`Vượt dung tích: bồn ${b.ten} có ${num(b.level)} L, chứa tối đa ${num(b.dungtich)} L.`;
-  const out=allocOut(lines('xuat')),ct=S.congthuc.find(x=>x.id===fd.ct),ts=Date.now();save.disabled=true;
-  await S.db.collection('bonlog').add({loai:'nap',ngay:fd.ngay,so:fd.so,bon:b.ten,lit:r3(lit),bia:fd.bia,congthuc:ct?.ten||'',ctid:ct?.id||'',ngaylm:+fd.ngaylm||0,ngaysan:addDays(fd.ngay,fd.ngaylm),ghichu:fd.ghichu,ts});
-  if(out.length)await saveMany('xuat',out.map((o,i)=>({ngay:fd.ngay,so:fd.so,kh:'Nấu bia',lydo:`Nấu ${fd.bia} – bồn ${b.ten}`,bon:b.ten,sku:o.l.sku,lo:o.lo,nsx:o.nsx,hsd:o.hsd,sl:o.sl,...baseOf(o.l.sku),ts:ts+i+1})))};
+  const ls0=lines('xuat'),out=allocOut(ls0),ct=S.congthuc.find(x=>x.id===fd.ct),ts=Date.now();save.disabled=true;
+  await S.db.collection('bonlog').add({loai:'nap',ngay:fd.ngay,so:fd.so,bon:b.ten,lit:r3(lit),bia:fd.bia,chuhang:fd.chuhang||'EW',congthuc:ct?.ten||'',ctid:ct?.id||'',ngaylm:+fd.ngaylm||0,ngaysan:addDays(fd.ngay,fd.ngaylm),ghichu:fd.ghichu,ts});
+  if(out.length)await saveMany('xuat',out.map((o,i)=>({ngay:fd.ngay,so:fd.so,kh:'Nấu bia',lydo:`Nấu ${fd.bia} – bồn ${b.ten}`,bon:b.ten,sku:o.l.sku,lo:o.lo,nsx:o.nsx,hsd:o.hsd,sl:o.sl,...baseOf(o.l.sku),ts:ts+i+1})));saveCT(fd.bia,lit,+fd.ngaylm||14,ls0,fd)};
 
 // ---------- form: phiếu chiết ----------
 FORMS.chiet=c=>{const has=C.bon.filter(b=>b.level>0.5);return`<h2>Phiếu chiết bia từ bồn</h2><div class="f">
-  <label>Ngày chiết<input type="date" name="ngay" required value="${todayISO()}"></label><label>Số phiếu<input name="so" value="${esc(nextSo('chiet',todayISO()))}"></label>
+  <label>Ngày chiết<input type="date" name="ngay" required value="${todayISO()}"></label><label style="display:none">Số phiếu<input name="so" value="${esc(nextSo('chiet',todayISO()))}"></label>
   <label class="w">Chiết từ bồn<select name="bon">${has.length?bonOpts(c.bon,b=>b.level>0.5):'<option value="">Không có bồn nào đang chứa bia</option>'}</select></label></div>
   <p class="hint" id="chHint" style="margin-top:8px"></p>
   ${block('nhap','Thành phẩm chiết ra (tự nhập vào kho)',2,'SKU | Lô | NSX | Số lượng')}

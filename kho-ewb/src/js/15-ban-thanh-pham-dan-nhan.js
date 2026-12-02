@@ -48,7 +48,7 @@ function tpFor(sku){const b=IT.get(sku);if(!b)return[];const k=tokOf(b.ten),c=co
   const same=pool.filter(i=>{const t=tokOf(i.ten);if(t.size!==k.size)return false;for(const w of k)if(!t.has(w))return false;return true});
   const r=(same.length?same:pool).filter(i=>{const x=ownI(i);return x===o||(o==='EW'&&x==='MÙA EW')||(o==='MÙA EW'&&x==='EW')});return r.length?r:same}
 FORMS.dannhan=c=>{const bt=[...IT.values()].filter(i=>isBTPItem(i)&&tonOf(i.sku)>0);return`<h2>Phiếu dán nhãn / đóng thùng</h2><div class="f f3">
- <label>Ngày<input type="date" name="ngay" required value="${todayISO()}"></label><label>Số phiếu<input name="so" value="${esc(nextSo('dannhan',todayISO()))}"></label><label>Ghi chú<input name="ghichu" placeholder="VD: dán nhãn ca sáng"></label></div>
+ <label>Ngày<input type="date" name="ngay" required value="${todayISO()}"></label><label style="display:none">Số phiếu<input name="so" value="${esc(nextSo('dannhan',todayISO()))}"></label><label>Ghi chú<input name="ghichu" placeholder="VD: dán nhãn ca sáng"></label></div>
  <div class="two"><section class="half out"><div class="sec">Bán thành phẩm đem dán nhãn</div><div class="f">
   <label class="w">Mã bán thành phẩm (chai/lon)<select name="btp"><option value="">— chọn —</option>${bt.map(i=>`<option value="${esc(i.sku)}">${esc(i.sku)} · ${esc(i.ten)} · còn ${num(tonOf(i.sku))} ${esc(i.dvt||'')}</option>`).join('')}</select></label>
   <label>Lô<select name="btplo"><option value="">—</option></select></label><label>Hỏng / vỡ khi dán (chai/lon)<input type="number" name="hong" min="0" step="1" placeholder="0"></label></div></section>
