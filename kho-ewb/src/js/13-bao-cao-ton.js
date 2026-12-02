@@ -1,5 +1,6 @@
 // ---------- PDF tồn bia theo ngày ----------
-F.pdfday=todayISO();
+// Ngày báo cáo: mặc định hôm nay; chọn ngày khác thì giữ đến hết ngày đó (để trang mở qua đêm vẫn tự về hôm nay)
+function repDay(){const t=todayISO();if(F.pdfdayOn!==t){F.pdfday=t;F.pdfdayOn=t}return F.pdfday}
 function dayAcc(day){const acc=new Map(),g=s=>{if(!acc.has(s))acc.set(s,{dau:0,n:0,x:0});return acc.get(s)},put=(sku,ngay,q)=>{if(!ngay||ngay>day)return;const a=g(sku);if(ngay<day)a.dau+=q;else if(q>0)a.n+=q;else a.x-=q};
   for(const r of S.nhap)put(r.sku,r.ngay,n0(r.sl));for(const r of S.xuat)put(r.sku,r.ngay,-n0(r.sl));for(const r of S.huy)if(!r.makl)put(r.sku,r.ngay,-n0(r.sl));
   for(const p of S.san){for(const o of p.ra||[])put(o.sku,p.ngay,n0(o.sl));for(const v of p.vao||[])put(v.sku,p.ngay,-n0(v.sl))}
@@ -87,7 +88,7 @@ async function repXLSX(sp){await loadXLSX();const wb=new ExcelJS.Workbook(),ws=w
   if(sp.sections.length===1&&sp.sections[0].rows.length){ws.views=[{state:'frozen',ySplit:3}];ws.autoFilter={from:{row:3,column:1},to:{row:3+sp.sections[0].rows.length,column:sp.sections[0].head.length}}}
   const buf=await wb.xlsx.writeBuffer();await S.dl.save({filename:sp.file+'.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}
 const REPBTN={tbpdf:['bia','pdf','Xuất PDF tồn bia'],tbxls:['bia','xls','Xuất Excel tồn bia'],nvpdf:['nvl','pdf','Xuất PDF tồn NVL'],nvxls:['nvl','xls','Xuất Excel tồn NVL']};
-document.addEventListener('click',async e=>{const id=e.target.id;if(!REPBTN[id])return;const[kind,typ,lab]=REPBTN[id],b=e.target,day=F.pdfday||todayISO(),sp=repSpec(kind,day);
+document.addEventListener('click',async e=>{const id=e.target.id;if(!REPBTN[id])return;const[kind,typ,lab]=REPBTN[id],b=e.target,day=repDay(),sp=repSpec(kind,day);
   if(!sp.sections.some(s=>s.rows.length)){msg(`Không có dữ liệu tính đến ngày ${dmy(day)}.`);return}
   if(typ==='xls'&&!S.dl){msg('Trang chưa được phép tải file.');return}
   b.disabled=true;b.textContent=typ==='pdf'?'Đang tạo PDF…':'Đang tạo Excel…';
@@ -98,4 +99,4 @@ async function pdfSave(h,fn){const box=document.createElement('div');box.style.c
     const blob=await html2pdf().set({margin:[8,8,10,8],image:{type:'jpeg',quality:.82},html2canvas:{scale:1.6,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},pagebreak:{mode:['css','legacy'],avoid:'tr'}}).from(box.firstElementChild).outputPdf('blob');
     scrollTo(sx,sy);if(S.dl)await S.dl.save({filename:fn,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click()}}
   finally{box.remove()}}
-$('#view').addEventListener('input',e=>{if(e.target.id==='pdfday'&&e.target.value)F.pdfday=e.target.value});
+$('#view').addEventListener('input',e=>{if(e.target.id==='pdfday'&&e.target.value){repDay();F.pdfday=e.target.value}});
