@@ -39,6 +39,13 @@ const bkey=t=>{let s=String(t||'').toLowerCase().normalize('NFC').replace(/\(.*?
   s=s.replace(/^.*?\b(keg\s*\d*\s*l?|chai|lon)\b(\s*\d+(?:[.,]\d+)?\s*ml)?(\s*x\s*\d+)?\s*(-\s*)?/,'');
   return s.replace(/^(bia|rượu)\s+/,'').replace(/\beast west\b/g,'').replace(/chưa dán/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()};
 const isKeg=sku=>{const i=IT.get(sku);return!!i&&BIA.has(i.nhom)&&(/keg/i.test(i.ten||'')||/keg/i.test(i.dvt||''))};
+// diễn giải phiếu san dễ đọc: "East West IPA: 4 keg30 san thành 6 keg20, dư 9 L keg lẻ"
+const beerName=sku=>{const t=String(IT.get(sku)?.ten||sku||'');const k=t.indexOf(' - ');return(k>=0?t.slice(k+3):t).trim()};
+const packName=sku=>isKeg(sku)&&litre(sku)?'keg'+Math.round(litre(sku)):(IT.get(sku)?.dvt||'');
+function sanText(p){const v=(p.vao||[]).filter(x=>x.sku),src=v[0]?.sku||(p.ra||[])[0]?.sku||p.klsku;
+  const vin=[...v.filter(x=>n0(x.sl)>0).map(x=>`${num(x.sl)} ${packName(x.sku)}`),...(n0(p.kl?.lit)>0?[`${num(p.kl.lit)} L keg lẻ`]:[])];
+  const out=(p.ra||[]).filter(o=>o.sku).map(o=>`${num(o.sl)} ${packName(o.sku)}`);
+  return`${beerName(src)}: ${vin.join(' + ')||'—'} san thành ${out.join(' + ')||'—'}${n0(p.litle)>0?`, dư ${num(p.litle)} L keg lẻ`:''}`}
 const NHK={'Bia Keg':'k0','Bia lon':'k1','Bia Chai':'k2','Bia':'k3','Bán Thành Phẩm':'k3','Malt':'k4','HOP':'k5','Men':'k6','Hương':'k7','Phụ gia':'k8','Nước ép':'k8','Muối':'k10','Hóa chất':'k11','Bao Bì':'k9'};
 const nhomTag=n=>n?`<span class="tag ${NHK[n]||'k9'}">${esc(n)}</span>`:'';
 const CAT=['Malt','Hop','Men','Hương','Phụ gia','Muối'],CATK=['k4','k5','k6','k7','k8','k10'];

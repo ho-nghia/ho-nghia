@@ -68,7 +68,7 @@ san:()=>{const kls=C.kl.filter(k=>k.con>0);return`<h2>Phiếu san bia</h2><div c
  <section class="half in">${block('ra','Nhập sau san',1)}<p class="hint" id="raHint" style="margin:4px 0 0"></p>
  <div class="f" style="margin-top:8px"><label>Lô nhập<input name="lonhap" placeholder="Mặc định = lô xuất đầu tiên"></label>
  <label>Lít lẻ còn lại (tạo keg lẻ)<input type="number" name="litle" step="any" min="0" placeholder="0"></label></div></section></div>
- <div class="sum" id="sum"></div>${kegList()}<datalist id="raskus"></datalist>`},
+ <p class="hint" id="sanTxt" style="margin:10px 0 0;font-size:15px"></p><div class="sum" id="sum"></div>${kegList()}<datalist id="raskus"></datalist>`},
 huy:()=>{const kls=C.kl.filter(k=>k.con>0);return`<h2>Phiếu hủy hàng</h2><div class="f">
  <label>Ngày hủy<input type="date" name="ngay" required value="${todayISO()}"></label>
  <label>Số biên bản<input name="bb"></label>
@@ -141,6 +141,7 @@ function sanCalc(){const vao=lines('vao'),ra=lines('ra'),fd=frm.elements;
   return{vao,ra,klLit,litvao,littp,litle,hao:r3(litvao-littp-litle)}}
 function sanSum(){sanFilter();const c=sanCalc(),p=c.litvao?c.hao/c.litvao:0,lo=frm.elements.lonhap;
   const first=c.vao.find(l=>l.lo)?.lo;lo.placeholder=first?`Mặc định: ${first}`:'Mặc định = lô xuất đầu tiên';
+  {const t=$('#sanTxt'),ok=c.vao.some(l=>IT.get(l.sku))||c.klLit;if(t)t.innerHTML=ok?`<b>${esc(sanText({vao:c.vao.filter(l=>IT.get(l.sku)),ra:c.ra.filter(l=>IT.get(l.sku)),kl:c.klLit?{lit:c.klLit}:null,klsku:C.kl.find(k=>k.ma===frm.elements.klma.value)?.sku,litle:c.litle}))}</b>`:''}
   $('#sum').innerHTML=`<div><b>${num(c.litvao)}</b>Lít đầu vào</div><div><b>${num(c.littp)}</b>Lít thành phẩm</div><div><b>${num(c.litle)}</b>Lít lẻ còn lại</div><div class="${c.hao<0?'badv':p>.05?'warn':''}"><b>${num(c.hao)} L · ${(p*100).toFixed(1)}%</b>Hao hụt${p>.05?' (vượt 5%)':''}</div>`}
 frm.addEventListener('input',e=>{const t=e.target,row=t.closest('.ln');if(t.id==='pasteTx')return;
   if(row)updLine(row,t.name);

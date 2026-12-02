@@ -321,6 +321,13 @@ const bkey=t=>{let s=String(t||'').toLowerCase().normalize('NFC').replace(/\(.*?
   s=s.replace(/^.*?\b(keg\s*\d*\s*l?|chai|lon)\b(\s*\d+(?:[.,]\d+)?\s*ml)?(\s*x\s*\d+)?\s*(-\s*)?/,'');
   return s.replace(/^(bia|rượu)\s+/,'').replace(/\beast west\b/g,'').replace(/chưa dán/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()};
 const isKeg=sku=>{const i=IT.get(sku);return!!i&&BIA.has(i.nhom)&&(/keg/i.test(i.ten||'')||/keg/i.test(i.dvt||''))};
+// diễn giải phiếu san dễ đọc: "East West IPA: 4 keg30 san thành 6 keg20, dư 9 L keg lẻ"
+const beerName=sku=>{const t=String(IT.get(sku)?.ten||sku||'');const k=t.indexOf(' - ');return(k>=0?t.slice(k+3):t).trim()};
+const packName=sku=>isKeg(sku)&&litre(sku)?'keg'+Math.round(litre(sku)):(IT.get(sku)?.dvt||'');
+function sanText(p){const v=(p.vao||[]).filter(x=>x.sku),src=v[0]?.sku||(p.ra||[])[0]?.sku||p.klsku;
+  const vin=[...v.filter(x=>n0(x.sl)>0).map(x=>`${num(x.sl)} ${packName(x.sku)}`),...(n0(p.kl?.lit)>0?[`${num(p.kl.lit)} L keg lẻ`]:[])];
+  const out=(p.ra||[]).filter(o=>o.sku).map(o=>`${num(o.sl)} ${packName(o.sku)}`);
+  return`${beerName(src)}: ${vin.join(' + ')||'—'} san thành ${out.join(' + ')||'—'}${n0(p.litle)>0?`, dư ${num(p.litle)} L keg lẻ`:''}`}
 const NHK={'Bia Keg':'k0','Bia lon':'k1','Bia Chai':'k2','Bia':'k3','Bán Thành Phẩm':'k3','Malt':'k4','HOP':'k5','Men':'k6','Hương':'k7','Phụ gia':'k8','Nước ép':'k8','Muối':'k10','Hóa chất':'k11','Bao Bì':'k9'};
 const nhomTag=n=>n?`<span class="tag ${NHK[n]||'k9'}">${esc(n)}</span>`:'';
 const CAT=['Malt','Hop','Men','Hương','Phụ gia','Muối'],CATK=['k4','k5','k6','k7','k8','k10'];
@@ -491,7 +498,7 @@ const V={
 'huy'(){return ledger('huy','Phiếu hủy hàng',[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số BB',f:r=>r.bb??''},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||r.ten},{h:'Lô',f:r=>r.lo||''},{h:'Keg lẻ',f:r=>r.makl||''},{h:'Số lượng',n:1,f:r=>r.sl},{h:'ĐVT',f:r=>r.makl?'Lít':(IT.get(r.sku)?.dvt||'')},{h:'Lý do',f:r=>r.lydo||''},{h:'Người duyệt',f:r=>r.duyet||''}],r=>[r.sku,r.lo,r.lydo,r.ten,r.makl])},
 'san'(){
   const lst=p=>arr=>(arr||[]).map(o=>`${o.sku}${o.lo?' · '+o.lo:''} × ${num(o.sl)}`).join('\n');
-  const cols=[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},{h:'Xuất đi san',html:r=>'<span class="t-bad">− </span>'+esc(lst()(r.vao)).replace(/\n/g,'<br><span class="t-bad">− </span>')+(r.kl?.ma?`<br><small class="t-mute">+ keg lẻ ${esc(r.kl.ma)}: ${num(r.kl.lit)} L</small>`:'')},{h:'Nhập sau san',html:r=>'<span class="t-ok">+ </span>'+esc(lst()(r.ra)).replace(/\n/g,'<br><span class="t-ok">+ </span>')},{h:'Lô nhập',f:r=>r.lonhap||''},{h:'Lít vào',n:1,f:r=>r.litvao},{h:'Lít TP',n:1,f:r=>r.littp},{h:'Lẻ còn (L)',n:1,html:r=>`<b>${num(r.litle)}</b>`},{h:'Hao hụt (L)',n:1,f:r=>r.hao},{h:'% hao hụt',html:r=>{const v=r.litvao?r.hao/r.litvao:0;return`<span class="${v>.05?'t-soon':''}">${(v*100).toFixed(1)}%</span>`}},{h:'Mã keg lẻ',f:r=>r.makl||''}];
+  const cols=[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},{h:'Nội dung san',html:r=>`<b>${esc(sanText(r))}</b><br><small class="t-mute">Xuất: ${esc(lst()(r.vao)).replace(/\n/g,'; ')||'—'}${r.kl?.ma?` + keg lẻ ${esc(r.kl.ma)}`:''} → Nhập: ${esc(lst()(r.ra)).replace(/\n/g,'; ')}</small>${r.ghichu?`<br><small>${esc(r.ghichu)}</small>`:''}`},{h:'Lô nhập',f:r=>r.lonhap||''},{h:'Lít vào',n:1,f:r=>r.litvao},{h:'Lít TP',n:1,f:r=>r.littp},{h:'Lẻ còn (L)',n:1,html:r=>`<b>${num(r.litle)}</b>`},{h:'Hao hụt (L)',n:1,f:r=>r.hao},{h:'% hao hụt',html:r=>{const v=r.litvao?r.hao/r.litvao:0;return`<span class="${v>.05?'t-soon':''}">${(v*100).toFixed(1)}%</span>`}},{h:'Mã keg lẻ',f:r=>r.makl||''}];
   if(S.write&&S.db)cols.push({h:'',html:r=>`<button class="del" data-del="san" data-id="${esc(r.id)}">Xóa</button>`});
   const rows=S.san.filter(r=>(F.monthAll||(r.ngay||'').startsWith(F.month))&&match(r,r.so,r.lonhap,r.makl,...(r.vao||[]).map(o=>o.sku),...(r.ra||[]).map(o=>o.sku))).sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||(b.ts||0)-(a.ts||0));
   const kls=C.kl.filter(k=>F.zero||k.con!==0).sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||''));
@@ -603,7 +610,7 @@ san:()=>{const kls=C.kl.filter(k=>k.con>0);return`<h2>Phiếu san bia</h2><div c
  <section class="half in">${block('ra','Nhập sau san',1)}<p class="hint" id="raHint" style="margin:4px 0 0"></p>
  <div class="f" style="margin-top:8px"><label>Lô nhập<input name="lonhap" placeholder="Mặc định = lô xuất đầu tiên"></label>
  <label>Lít lẻ còn lại (tạo keg lẻ)<input type="number" name="litle" step="any" min="0" placeholder="0"></label></div></section></div>
- <div class="sum" id="sum"></div>${kegList()}<datalist id="raskus"></datalist>`},
+ <p class="hint" id="sanTxt" style="margin:10px 0 0;font-size:15px"></p><div class="sum" id="sum"></div>${kegList()}<datalist id="raskus"></datalist>`},
 huy:()=>{const kls=C.kl.filter(k=>k.con>0);return`<h2>Phiếu hủy hàng</h2><div class="f">
  <label>Ngày hủy<input type="date" name="ngay" required value="${todayISO()}"></label>
  <label>Số biên bản<input name="bb"></label>
@@ -676,6 +683,7 @@ function sanCalc(){const vao=lines('vao'),ra=lines('ra'),fd=frm.elements;
   return{vao,ra,klLit,litvao,littp,litle,hao:r3(litvao-littp-litle)}}
 function sanSum(){sanFilter();const c=sanCalc(),p=c.litvao?c.hao/c.litvao:0,lo=frm.elements.lonhap;
   const first=c.vao.find(l=>l.lo)?.lo;lo.placeholder=first?`Mặc định: ${first}`:'Mặc định = lô xuất đầu tiên';
+  {const t=$('#sanTxt'),ok=c.vao.some(l=>IT.get(l.sku))||c.klLit;if(t)t.innerHTML=ok?`<b>${esc(sanText({vao:c.vao.filter(l=>IT.get(l.sku)),ra:c.ra.filter(l=>IT.get(l.sku)),kl:c.klLit?{lit:c.klLit}:null,klsku:C.kl.find(k=>k.ma===frm.elements.klma.value)?.sku,litle:c.litle}))}</b>`:''}
   $('#sum').innerHTML=`<div><b>${num(c.litvao)}</b>Lít đầu vào</div><div><b>${num(c.littp)}</b>Lít thành phẩm</div><div><b>${num(c.litle)}</b>Lít lẻ còn lại</div><div class="${c.hao<0?'badv':p>.05?'warn':''}"><b>${num(c.hao)} L · ${(p*100).toFixed(1)}%</b>Hao hụt${p>.05?' (vượt 5%)':''}</div>`}
 frm.addEventListener('input',e=>{const t=e.target,row=t.closest('.ln');if(t.id==='pasteTx')return;
   if(row)updLine(row,t.name);
@@ -1316,7 +1324,7 @@ $('#exp').addEventListener('click',async()=>{const b=$('#exp');b.disabled=true;b
     add('TỒN THEO LÔ',[...C.lots].sort((a,b)=>a.sku.localeCompare(b.sku)||(a.hsd||'').localeCompare(b.hsd||'')).map(l=>({'Mã SKU':l.sku,'Tên hàng':IT.get(l.sku)?.ten,'Lô':l.lo,'NSX':l.nsx,'HSD':l.hsd,'Số ngày đến hạn':l.d,'Nhập':l.n+l.sr,'Xuất':l.x+l.sv,'Hủy':l.h,'Còn lại':r3(l.t),'Trạng thái':l.st[0]})),{title:'TỒN BIA THEO LÔ'});
     add('TỒN KHO NVL',tk(false),{title:'TỒN KHO NGUYÊN VẬT LIỆU'});
     add('NXT '+F.month.slice(5,7)+'-'+F.month.slice(0,4),nxtRows(F.month),{title:`NHẬP – XUẤT – TỒN THÁNG ${F.month.slice(5,7)}/${F.month.slice(0,4)}`});
-    add('SAN BIA',[...S.san].sort((x,y)=>(x.ngay||'').localeCompare(y.ngay||'')).flatMap(p=>{const n=Math.max((p.vao||[]).length,(p.ra||[]).length,1);return Array.from({length:n},(_,i)=>{const v=(p.vao||[])[i]||{},o=(p.ra||[])[i]||{};return{'Ngày san':i?'':p.ngay,'Số phiếu':p.so,'SKU xuất':v.sku,'Tên bia xuất':IT.get(v.sku)?.ten,'Lô':v.lo,'Dung tích':v.dt,'Số lượng xuất':v.sl,'Keg lẻ dùng':i?'':p.kl?.ma,'Lít lẻ dùng':i?'':p.kl?.lit,'Tổng lít đầu vào':i?'':p.litvao,'San SKU':o.sku,'San tên bia':IT.get(o.sku)?.ten,'Lô nhập':o.sku?p.lonhap:'','DT (L)':o.dt,'Số lượng nhập':o.sl,'Lít thành phẩm':i?'':p.littp,'Lít lẻ còn lại':i?'':p.litle,'Hao hụt (L)':i?'':p.hao,'% hao hụt':i?'':(p.litvao?+(p.hao/p.litvao*100).toFixed(2):''),'Mã keg lẻ':i?'':p.makl}})}),{title:'PHIẾU SAN BIA'});
+    add('SAN BIA',[...S.san].sort((x,y)=>(x.ngay||'').localeCompare(y.ngay||'')).flatMap(p=>{const n=Math.max((p.vao||[]).length,(p.ra||[]).length,1);return Array.from({length:n},(_,i)=>{const v=(p.vao||[])[i]||{},o=(p.ra||[])[i]||{};return{'Ngày san':i?'':p.ngay,'Số phiếu':p.so,'Nội dung':i?'':sanText(p),'SKU xuất':v.sku,'Tên bia xuất':IT.get(v.sku)?.ten,'Lô':v.lo,'Dung tích':v.dt,'Số lượng xuất':v.sl,'Keg lẻ dùng':i?'':p.kl?.ma,'Lít lẻ dùng':i?'':p.kl?.lit,'Tổng lít đầu vào':i?'':p.litvao,'San SKU':o.sku,'San tên bia':IT.get(o.sku)?.ten,'Lô nhập':o.sku?p.lonhap:'','DT (L)':o.dt,'Số lượng nhập':o.sl,'Lít thành phẩm':i?'':p.littp,'Lít lẻ còn lại':i?'':p.litle,'Hao hụt (L)':i?'':p.hao,'% hao hụt':i?'':(p.litvao?+(p.hao/p.litvao*100).toFixed(2):''),'Mã keg lẻ':i?'':p.makl}})}),{title:'PHIẾU SAN BIA'});
     add('KEG LẺ',C.kl.map(k=>({'Mã keg lẻ':k.ma,'Ngày tạo':k.ngay,'SKU':k.sku,'Tên bia':IT.get(k.sku)?.ten,'Lô':k.lo,'HSD':k.hsd,'Lít ban đầu':k.goc,'Đã dùng san (L)':k.dung,'Đã hủy (L)':k.huy,'Còn lại (L)':k.con,'Trạng thái':k.st[0]})),{title:'KEG LẺ'});
     add('MÃ HÀNG',[...IT.values()].map(i=>({'Mã SKU':i.sku,'Tên sản phẩm':i.ten,'Nhóm':i.nhom,'Quy cách':i.quycach,'Đơn vị':i.dvt,'Hạn dùng (tháng)':i.shelf,'Chủ hàng':chu(i.sku)})),{title:'DANH MỤC MÃ HÀNG',sum:false});
     exportExtra(add);
