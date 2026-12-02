@@ -444,6 +444,27 @@ td.nm{min-width:12em}
 /* phiếu san */
 .sflow{display:flex;flex-wrap:wrap;gap:4px}.sp{display:inline-flex;gap:3px;align-items:baseline;padding:2px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-size:12px;white-space:nowrap}.sp.kl{background:var(--peach);color:var(--navy)}
 :root[data-theme=dark] .vn{background:var(--lime);color:var(--navy)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vn{background:var(--lime);color:var(--navy)}}
+/* ===== MENU TRÁI (kiểu Breww) ===== */
+@media(min-width:901px){
+ .shell{grid-template-columns:232px minmax(0,1fr)}
+ nav.side{background:var(--navy)!important;border-right:0!important;padding:14px 12px 24px!important;min-height:100vh;max-height:100vh;scrollbar-width:thin}
+ .tabs{gap:2px}
+ .tabs .grp{color:#8f9bbb!important;font-size:10.5px!important;letter-spacing:.1em;margin:20px 12px 6px!important}
+ .tabs .grp:first-child{margin-top:6px!important}
+ .tabs button{display:flex!important;align-items:center;gap:11px;min-height:40px!important;padding:0 10px 0 12px!important;border-radius:12px!important;color:#d7dcea!important;font-size:14px!important;font-weight:500!important;border:2px solid transparent!important;background:none!important;transition:background .15s,color .15s}
+ .tabs button svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+ .tabs button .tl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tabs button:hover{background:#ffffff14!important;color:#fff!important}
+ .tabs button[aria-selected=true]{background:var(--lime)!important;color:var(--navy)!important;font-weight:700!important;border-color:var(--lime)!important;box-shadow:3px 3px 0 #0006}
+ .tabs button[aria-selected=true] svg{opacity:1;stroke-width:2.2}
+ .tabs .cnt{flex:none;font:700 11px/1 "Be Vietnam Pro",sans-serif!important;min-width:20px;text-align:center;padding:4px 6px!important;border-radius:99px!important;background:#ffffff1f!important;color:#fff!important}
+ .tabs .cnt.bad{background:#e5484d!important;color:#fff!important}.tabs .cnt.soon{background:var(--coral)!important;color:var(--navy)!important}.tabs .cnt.ok{background:var(--mint)!important;color:var(--navy)!important}
+ .tabs button[aria-selected=true] .cnt:not(.bad){background:var(--navy)!important;color:var(--lime)!important}
+ header.band{border-bottom:1px solid #ffffff14}
+}
+@media(min-width:761px) and (max-width:900px){.tabs button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;margin-right:6px}.tabs .cnt{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:99px;background:var(--paper)}}
+span.nw{white-space:nowrap}td.n{white-space:nowrap}
+@media(min-width:901px){.tabs button{min-height:36px!important}.tabs .grp{margin:14px 12px 4px!important}nav.side{padding-top:10px!important}}
 </style>
 </head>
 <body>
@@ -662,7 +683,7 @@ function bonCard(){if(!C.bon.length)return'';const bs=C.bon.filter(b=>b.level>0.
 // bảng keg lẻ tạo tay / từ phiếu chiết (tab San bia)
 function kegleTable(){const w=S.write&&S.db;
   const rows=[...S.kegle].sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||(b.ts||0)-(a.ts||0));if(!rows.length)return'';
-  return`<div class="bar" style="margin-top:20px"><h2 style="font-size:17px!important">Keg lẻ tạo tay / từ phiếu chiết</h2></div>`+table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'SKU',f:r=>r.sku},{h:'Tên',f:r=>IT.get(r.sku)?.ten||''},{h:'Lô',f:r=>r.lo||''},{h:'Lít',n:1,f:r=>r.lit},{h:'Còn (L)',n:1,f:r=>(C.kl||[]).find(k=>k.ma===r.ma)?.con??''},{h:'Nguồn',f:r=>r.nguon||''},
+  return`<div class="bar" style="margin-top:20px"><h2 style="font-size:17px!important">Keg lẻ tạo tay / từ phiếu chiết</h2></div>`+table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Bia',html:r=>`<span class="nw" title="${esc(r.sku+' · '+(IT.get(r.sku)?.ten||''))}"><b>${esc(beerName(r.sku))}</b> <small class="t-mute">${esc(packName(r.sku))}</small></span>`},{h:'Lô',f:r=>r.lo||''},{h:'Lít',n:1,f:r=>r.lit},{h:'Còn (L)',n:1,f:r=>(C.kl||[]).find(k=>k.ma===r.ma)?.con??''},{h:'Nguồn',f:r=>r.nguon||''},
     ...(w?[{h:'',html:r=>`<div class="act"><button class="del" data-delkl="${esc(r.id)}">Xóa</button></div>`}]:[])],rows)}
 
 // tab Tồn theo lô: khung cảnh báo + bảng bia đã báo hư
@@ -750,7 +771,7 @@ const V={
   <p class="note">${num(rows.length)} phiếu · ${num(tl)} lít đầu vào · hao hụt ${num(+th.toFixed(2))} L${tl?` (${(th/tl*100).toFixed(1)}%)`:''}. Cảnh báo khi hao hụt > 5%.</p>${table(cols,rows)}
   <div class="bar" style="margin-top:28px"><h2>Keg lẻ trong kho</h2>${S.write&&S.db?'<button class="pri" data-new="kegle">+ Tạo keg lẻ</button>':''}<label class="note" style="margin:0"><input type="checkbox" id="zero" ${F.zero?'checked':''} style="min-height:auto"> Hiện keg lẻ đã dùng hết</label></div>
   <p class="note">Keg lẻ sinh ra khi phiếu san còn lít lẻ. Dùng lại ở phiếu san sau, hoặc hủy theo lít ở phiếu hủy.</p>
-  ${table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày tạo',d:1,f:r=>dmy(r.ngay)},{h:'SKU (vỏ keg)',f:r=>r.sku},{h:'Tên bia',f:r=>IT.get(r.sku)?.ten||''},{h:'Lô',f:r=>r.lo||''},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Lít ban đầu',n:1,f:r=>r.goc},{h:'Đã dùng san',n:1,f:r=>r.dung},{h:'Đã hủy',n:1,f:r=>r.huy},{h:'Còn lại (L)',n:1,html:r=>`<b>${num(r.con)}</b>`},{h:'Trạng thái',html:r=>tag(r.st)},{h:'Số ngày lưu',n:1,f:r=>r.ngay?-days(r.ngay):''}],kls)}`+kegleTable();
+  ${table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Bia',html:r=>`<span class="nw" title="${esc(r.sku+' · '+(IT.get(r.sku)?.ten||''))}"><b>${esc(beerName(r.sku))}</b> <small class="t-mute">${esc(packName(r.sku))}</small></span>`},{h:'Lô',f:r=>r.lo||''},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Lít đầu',n:1,f:r=>r.goc},{h:'Dùng / hủy',n:1,html:r=>`${num(r.dung)} / ${num(r.huy)}`},{h:'Còn lại',n:1,html:r=>`<b>${num(r.con)} L</b>`},{h:'Trạng thái',html:r=>tag(r.st)},{h:'Lưu',n:1,html:r=>r.ngay?num(-days(r.ngay))+' ngày':''}],kls)}`+kegleTable();
 },
 'ma-hang'(){
   const ids=new Set(BASE.map(i=>i.sku)),own=new Map(S.mahang.map(m=>[m.sku,m]));
@@ -770,7 +791,7 @@ function ledger(col,title,cols,keys){
 
 let view='tong-quan';
 function render(){
-  if(!C)return;document.body.dataset.v=view;header();
+  if(!C)return;document.body.dataset.v=view;header();navBadges();
   const tabs=[...document.querySelectorAll('#tabs button')];tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   const ae=document.activeElement,aid=ae?.id,pos=ae?.selectionStart;
   $('#view').innerHTML=V[view]();applySort();
@@ -2109,6 +2130,31 @@ new MutationObserver(()=>{if(dlg.open)dateify(frm)}).observe(frm,{childList:true
 frm.addEventListener('input',e=>{const row=e.target.closest('.ln.nhap');if(!row)return;const lo=val(row,'lo'),hsd=val(row,'hsd'),sm=row.querySelector('small');if(!sm||!val(row,'sku'))return;
   sm.querySelector('.lohsd')?.remove();sm.insertAdjacentHTML('beforeend',`<span class="lohsd"> · ${lo?'Lô <b>'+esc(lo)+'</b>':'chưa có lô'} · ${hsd?'HSD <b>'+dmy(hsd)+'</b>':'HSD chưa có'} <u>sửa</u></span>`)});
 frm.addEventListener('click',e=>{const s=e.target.closest('.ln.nhap .lohsd');if(s)s.closest('.ln').classList.toggle('man')});
+// ---------- menu trái: biểu tượng + số đếm (kiểu Breww: nền xanh than, mục đang chọn vàng chanh) ----------
+const NAVI={
+ 'tong-quan':'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ 'ton-bia':'<path d="M6 7h10v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM16 10h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M6 7c0-2 2-3 3.5-2.5C10 3 13 3 14 4.5 15.5 4 17 5 16 7"/>',
+ 'ton-lo':'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/>',
+ 'ton-nvl':'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+ 'nxt':'<path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/>',
+ 'nhap':'<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>',
+ 'xuat':'<path d="M12 21V9M7 14l5-5 5 5M4 5h16"/>',
+ 'san':'<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
+ 'huy':'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+ 'vo-keg':'<path d="M6 5c0-1 2.7-2 6-2s6 1 6 2v14c0 1-2.7 2-6 2s-6-1-6-2zM6 5c0 1 2.7 2 6 2s6-1 6-2M6 12c0 1 2.7 2 6 2s6-1 6-2"/>',
+ 'bon':'<path d="M7 3h10v13a5 5 0 0 1-10 0zM7 9h10M10 21v-2M14 21v-2"/>',
+ 'cong-thuc':'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9"/>',
+ 'ma-hang':'<path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/>',
+ 'ton-dau':'<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5"/>'};
+for(const b of document.querySelectorAll('#tabs button')){const p=NAVI[b.dataset.v]||'<circle cx="12" cy="12" r="4"/>';
+  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span class="tl">${esc(b.textContent)}</span><span class="cnt" hidden></span>`}
+function navBadges(){const set=(v,n,c='')=>{const e=document.querySelector(`#tabs [data-v="${v}"] .cnt`);if(!e)return;e.hidden=!n;e.textContent=n>99?'99+':n;e.className='cnt '+c};
+  const T=C.todo||[],t=todayISO();
+  set('tong-quan',T.filter(x=>x.cap===1).length,'bad');
+  set('ton-lo',C.lots.filter(l=>l.t>0&&l.st[0]!=='Còn hạn').length,'soon');
+  set('bon',C.bon.filter(b=>b.level>0.5&&b.st[0]==='Sẵn sàng chiết').length,'ok');
+  set('nhap',new Set(S.nhap.filter(r=>r.ngay===t).map(r=>r.so||r.id)).size);
+  set('xuat',new Set(S.xuat.filter(r=>r.ngay===t).map(r=>r.so||r.id)).size)}
 // ---------- data ----------
 // nhiều thay đổi dữ liệu liền nhau (mở trang, lưu phiếu nhiều dòng) chỉ tính lại + vẽ lại 1 lần
 let refreshing=0;

@@ -48,7 +48,7 @@ function bonCard(){if(!C.bon.length)return'';const bs=C.bon.filter(b=>b.level>0.
 // bảng keg lẻ tạo tay / từ phiếu chiết (tab San bia)
 function kegleTable(){const w=S.write&&S.db;
   const rows=[...S.kegle].sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||(b.ts||0)-(a.ts||0));if(!rows.length)return'';
-  return`<div class="bar" style="margin-top:20px"><h2 style="font-size:17px!important">Keg lẻ tạo tay / từ phiếu chiết</h2></div>`+table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'SKU',f:r=>r.sku},{h:'Tên',f:r=>IT.get(r.sku)?.ten||''},{h:'Lô',f:r=>r.lo||''},{h:'Lít',n:1,f:r=>r.lit},{h:'Còn (L)',n:1,f:r=>(C.kl||[]).find(k=>k.ma===r.ma)?.con??''},{h:'Nguồn',f:r=>r.nguon||''},
+  return`<div class="bar" style="margin-top:20px"><h2 style="font-size:17px!important">Keg lẻ tạo tay / từ phiếu chiết</h2></div>`+table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Bia',html:r=>`<span class="nw" title="${esc(r.sku+' · '+(IT.get(r.sku)?.ten||''))}"><b>${esc(beerName(r.sku))}</b> <small class="t-mute">${esc(packName(r.sku))}</small></span>`},{h:'Lô',f:r=>r.lo||''},{h:'Lít',n:1,f:r=>r.lit},{h:'Còn (L)',n:1,f:r=>(C.kl||[]).find(k=>k.ma===r.ma)?.con??''},{h:'Nguồn',f:r=>r.nguon||''},
     ...(w?[{h:'',html:r=>`<div class="act"><button class="del" data-delkl="${esc(r.id)}">Xóa</button></div>`}]:[])],rows)}
 
 // tab Tồn theo lô: khung cảnh báo + bảng bia đã báo hư
@@ -136,7 +136,7 @@ const V={
   <p class="note">${num(rows.length)} phiếu · ${num(tl)} lít đầu vào · hao hụt ${num(+th.toFixed(2))} L${tl?` (${(th/tl*100).toFixed(1)}%)`:''}. Cảnh báo khi hao hụt > 5%.</p>${table(cols,rows)}
   <div class="bar" style="margin-top:28px"><h2>Keg lẻ trong kho</h2>${S.write&&S.db?'<button class="pri" data-new="kegle">+ Tạo keg lẻ</button>':''}<label class="note" style="margin:0"><input type="checkbox" id="zero" ${F.zero?'checked':''} style="min-height:auto"> Hiện keg lẻ đã dùng hết</label></div>
   <p class="note">Keg lẻ sinh ra khi phiếu san còn lít lẻ. Dùng lại ở phiếu san sau, hoặc hủy theo lít ở phiếu hủy.</p>
-  ${table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày tạo',d:1,f:r=>dmy(r.ngay)},{h:'SKU (vỏ keg)',f:r=>r.sku},{h:'Tên bia',f:r=>IT.get(r.sku)?.ten||''},{h:'Lô',f:r=>r.lo||''},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Lít ban đầu',n:1,f:r=>r.goc},{h:'Đã dùng san',n:1,f:r=>r.dung},{h:'Đã hủy',n:1,f:r=>r.huy},{h:'Còn lại (L)',n:1,html:r=>`<b>${num(r.con)}</b>`},{h:'Trạng thái',html:r=>tag(r.st)},{h:'Số ngày lưu',n:1,f:r=>r.ngay?-days(r.ngay):''}],kls)}`+kegleTable();
+  ${table([{h:'Mã keg lẻ',f:r=>r.ma},{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Bia',html:r=>`<span class="nw" title="${esc(r.sku+' · '+(IT.get(r.sku)?.ten||''))}"><b>${esc(beerName(r.sku))}</b> <small class="t-mute">${esc(packName(r.sku))}</small></span>`},{h:'Lô',f:r=>r.lo||''},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Lít đầu',n:1,f:r=>r.goc},{h:'Dùng / hủy',n:1,html:r=>`${num(r.dung)} / ${num(r.huy)}`},{h:'Còn lại',n:1,html:r=>`<b>${num(r.con)} L</b>`},{h:'Trạng thái',html:r=>tag(r.st)},{h:'Lưu',n:1,html:r=>r.ngay?num(-days(r.ngay))+' ngày':''}],kls)}`+kegleTable();
 },
 'ma-hang'(){
   const ids=new Set(BASE.map(i=>i.sku)),own=new Map(S.mahang.map(m=>[m.sku,m]));
@@ -156,7 +156,7 @@ function ledger(col,title,cols,keys){
 
 let view='tong-quan';
 function render(){
-  if(!C)return;document.body.dataset.v=view;header();
+  if(!C)return;document.body.dataset.v=view;header();navBadges();
   const tabs=[...document.querySelectorAll('#tabs button')];tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   const ae=document.activeElement,aid=ae?.id,pos=ae?.selectionStart;
   $('#view').innerHTML=V[view]();applySort();

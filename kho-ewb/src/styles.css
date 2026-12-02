@@ -435,3 +435,24 @@ td.nm{min-width:12em}
 /* phiếu san */
 .sflow{display:flex;flex-wrap:wrap;gap:4px}.sp{display:inline-flex;gap:3px;align-items:baseline;padding:2px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-size:12px;white-space:nowrap}.sp.kl{background:var(--peach);color:var(--navy)}
 :root[data-theme=dark] .vn{background:var(--lime);color:var(--navy)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vn{background:var(--lime);color:var(--navy)}}
+/* ===== MENU TRÁI (kiểu Breww) ===== */
+@media(min-width:901px){
+ .shell{grid-template-columns:232px minmax(0,1fr)}
+ nav.side{background:var(--navy)!important;border-right:0!important;padding:14px 12px 24px!important;min-height:100vh;max-height:100vh;scrollbar-width:thin}
+ .tabs{gap:2px}
+ .tabs .grp{color:#8f9bbb!important;font-size:10.5px!important;letter-spacing:.1em;margin:20px 12px 6px!important}
+ .tabs .grp:first-child{margin-top:6px!important}
+ .tabs button{display:flex!important;align-items:center;gap:11px;min-height:40px!important;padding:0 10px 0 12px!important;border-radius:12px!important;color:#d7dcea!important;font-size:14px!important;font-weight:500!important;border:2px solid transparent!important;background:none!important;transition:background .15s,color .15s}
+ .tabs button svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+ .tabs button .tl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tabs button:hover{background:#ffffff14!important;color:#fff!important}
+ .tabs button[aria-selected=true]{background:var(--lime)!important;color:var(--navy)!important;font-weight:700!important;border-color:var(--lime)!important;box-shadow:3px 3px 0 #0006}
+ .tabs button[aria-selected=true] svg{opacity:1;stroke-width:2.2}
+ .tabs .cnt{flex:none;font:700 11px/1 "Be Vietnam Pro",sans-serif!important;min-width:20px;text-align:center;padding:4px 6px!important;border-radius:99px!important;background:#ffffff1f!important;color:#fff!important}
+ .tabs .cnt.bad{background:#e5484d!important;color:#fff!important}.tabs .cnt.soon{background:var(--coral)!important;color:var(--navy)!important}.tabs .cnt.ok{background:var(--mint)!important;color:var(--navy)!important}
+ .tabs button[aria-selected=true] .cnt:not(.bad){background:var(--navy)!important;color:var(--lime)!important}
+ header.band{border-bottom:1px solid #ffffff14}
+}
+@media(min-width:761px) and (max-width:900px){.tabs button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;margin-right:6px}.tabs .cnt{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:99px;background:var(--paper)}}
+span.nw{white-space:nowrap}td.n{white-space:nowrap}
+@media(min-width:901px){.tabs button{min-height:36px!important}.tabs .grp{margin:14px 12px 4px!important}nav.side{padding-top:10px!important}}
