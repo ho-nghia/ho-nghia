@@ -39,7 +39,7 @@ function repSpec(kind,day){const prev=addDays(day,-1),bia=kind==='bia',S1=stockR
   const HO={'Bia hư':0,'Đã hết hạn':1,'Sắp hết hạn':2};hu.sort((a,b)=>HO[a.st]-HO[b.st]||(a.L.hsd||'').localeCompare(b.L.hsd||''));
   const mv=(name,arr,who)=>({name,head:['STT','Số phiếu','Mã SKU','Tên hàng','Lô',who,'Lý do','Số lượng'],pw:['32px','88px','76px','','70px','90px','110px','62px'],xw:[6,15,13,40,12,16,22,11],num:7,sum:[],color:null,
     rows:arr.map((r,n)=>[n+1,r.so||'',r.sku,r.ten,r.lo||'',r.ai||'',r.ld||'',r3(r.sl)])});
-  return{title:`BÁO CÁO TỒN KHO BIA NGÀY ${dmy(day)}`,sub:`Kho EWB · Tồn đầu = tồn cuối ngày ${dmy(prev)} · Nhập/xuất tính trong ngày ${dmy(day)} · Không gồm bia gia công${F.nhom?' · Nhóm '+F.nhom:''} · Bia cần xử lý, bán thành phẩm và keg lẻ lấy số hiện tại (gần hết hạn = còn ≤ ${thr} ngày)`,file:`TonBia_${day}`,sheet:'TỒN BIA',extra:[{name:'HẠN SỬ DỤNG',head:['STT','Mã SKU','Tên hàng','Lô','NSX','HSD','Còn (ngày)','Số lượng','ĐVT','Loại'],xw:[6,13,46,12,12,12,11,11,9,16],nc:[6,7],color:6,ck:v=>v===''||v===null?null:v<0?'bad':v<=thr?'soon':'ok',
+  return{title:`BÁO CÁO TỒN KHO NGÀY ${dmy(day)}`,sub:`Kho EWB · Tồn đầu = tồn cuối ngày ${dmy(prev)} · Nhập/xuất tính trong ngày ${dmy(day)} · Không gồm bia gia công${F.nhom?' · Nhóm '+F.nhom:''} · Bia cần xử lý, bán thành phẩm và keg lẻ lấy số hiện tại (gần hết hạn = còn ≤ ${thr} ngày)`,file:`TonBia_${day}`,sheet:'TỒN BIA',extra:[{name:'HẠN SỬ DỤNG',head:['STT','Mã SKU','Tên hàng','Lô','NSX','HSD','Còn (ngày)','Số lượng','ĐVT','Loại'],xw:[6,13,46,12,12,12,11,11,9,16],nc:[6,7],color:6,ck:v=>v===''||v===null?null:v<0?'bad':v<=thr?'soon':'ok',
       rows:C.lots.filter(l=>l.t>0&&isEWc(l.sku)&&(!F.nhom||IT.get(l.sku)?.nhom===F.nhom)).sort((a,b)=>(a.hsd||'9').localeCompare(b.hsd||'9')).map((l,n)=>[n+1,l.sku,IT.get(l.sku)?.ten||'',l.lo||'',dmy(l.nsx),dmy(l.hsd),l.d??'',l.t,IT.get(l.sku)?.dvt||'',isBTP(l.sku)?'Bán thành phẩm':'Thành phẩm'])}],sections:ordS([stockB('1. BIA THÀNH PHẨM TRONG KHO',S1,true),
     {name:'3. BIA CẦN XỬ LÝ (BIA HƯ · HẾT HẠN · GẦN HẾT HẠN)',head:['STT','Mã SKU','Tên hàng','Lô','HSD','Tình trạng','Số lượng','Ghi chú'],pw:['32px','76px','','70px','66px','80px','62px','150px'],xw:[6,13,40,12,12,14,11,34],num:7,nc:[6],sum:[],color:5,
       ck:v=>v==='Sắp hết hạn'?'soon':'bad',rows:hu.map((h,n)=>[n+1,h.L.sku,IT.get(h.L.sku)?.ten||'',h.L.lo||'',dmy(h.L.hsd),h.st,h.q,h.note])},
@@ -53,7 +53,7 @@ function repHTML(sp){const bd='border:1px solid #D9D0C6',td=`${bd};padding:3px 6
   const sec=s=>{n+=s.rows.length;const tot=s.sum.map(i=>[i,r3(s.rows.reduce((a,r)=>a+n0(r[i]),0))]);
     const body=s.rows.map((r,k)=>'<tr>'+r.map((v,i)=>{const z=k%2?'background:#FAF7F3;':'';let st=isN(s,i)?nr+';'+z:td+';'+z+(i===0?'text-align:center':'');
       if(i===s.color&&s.ck){const c=s.ck(v);if(c){const[bg,fg]=TBF[c];st=(isN(s,i)?nr:td+';text-align:center')+`;background:${bg};color:${fg};font-weight:700`}}return`<td style="${st}">${isN(s,i)?num(v):esc(v)}</td>`}).join('')+'</tr>').join('');
-    return`<div style="font-weight:700;font-size:12.5px;color:#2B1A12;margin:12px 0 4px">${esc(s.name)} <span style="font-weight:400;color:#6D625A;font-size:10px">· ${s.rows.length} ${s.unit||'dòng'}</span></div>
+    return`<div style="font-weight:700;font-size:12.5px;color:#2B1A12;margin:12px 0 4px">${esc(s.name)}</div>
     <table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup>${s.pw.map(x=>`<col${x?` style="width:${x}"`:''}>`).join('')}</colgroup>
     <thead><tr>${s.head.map(h=>`<th style="${bd};background:#2B1A12;color:#F6EFE4;font-weight:700;padding:5px 4px;text-align:center">${h}</th>`).join('')}</tr></thead>
     <tbody>${body||`<tr><td colspan="${s.head.length}" style="${td};text-align:center;color:#888">Không có</td></tr>`}
@@ -61,15 +61,14 @@ function repHTML(sp){const bd='border:1px solid #D9D0C6',td=`${bd};padding:3px 6
   const h=sp.sections.map(sec).join('');
   return{n,html:`<div class="pdfdoc" style="color-scheme:light;font-family:Calibri,Carlito,Arial,sans-serif;color:#111;background:#fff;width:724px;padding:4px">
   <div style="font-weight:700;font-size:17px;color:#2B1A12">${esc(sp.title)}</div>
-  <div style="font-style:italic;font-size:10px;color:#6D625A;margin:2px 0 2px">${esc(sp.sub)} · In lúc ${new Date().toLocaleString('vi-VN')}</div>${h}
+  ${h}
   <table style="width:100%;margin-top:18px;text-align:center;font-size:11px"><tr><td><b>Người lập</b></td><td><b>Thủ kho</b></td><td><b>Kế toán</b></td></tr><tr><td style="height:56px"></td><td></td><td></td></tr></table></div>`}}
 async function repXLSX(sp){await loadXLSX();const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(sp.sheet,{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
   const thin={style:'thin',color:{argb:'FFD9D0C6'}},border={top:thin,left:thin,bottom:thin,right:thin},fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
   const W=Math.max(...sp.sections.map(s=>s.head.length)),wid=[];sp.sections.forEach(s=>s.xw.forEach((w,i)=>wid[i]=Math.max(wid[i]||0,w)));ws.columns=wid.map(width=>({width}));
   ws.mergeCells(1,1,1,W);ws.getCell(1,1).value=sp.title;ws.getCell(1,1).font={bold:true,size:15,color:{argb:'FF2B1A12'}};ws.getRow(1).height=24;
-  ws.mergeCells(2,1,2,W);ws.getCell(2,1).value=sp.sub;ws.getCell(2,1).font={italic:true,size:10,color:{argb:'FF6D625A'}};
-  let r=4;
-  for(const s of sp.sections){if(sp.sections.length>1){ws.getCell(r,1).value=`${s.name} · ${s.rows.length} ${s.unit||'dòng'}`;ws.getCell(r,1).font={bold:true,size:12,color:{argb:'FF2B1A12'}};r++}
+  let r=3;
+  for(const s of sp.sections){if(sp.sections.length>1){ws.getCell(r,1).value=s.name;ws.getCell(r,1).font={bold:true,size:12,color:{argb:'FF2B1A12'}};r++}
     const hr=ws.getRow(r);s.head.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true,color:{argb:'FFF6EFE4'}};c.fill=fill('2B1A12');c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=border});hr.height=22;
     const r0=r+1;
     if(!s.rows.length){ws.getCell(r0,1).value='Không có';ws.getCell(r0,1).font={italic:true,color:{argb:'FF888888'}};r=r0+3;continue}
@@ -85,7 +84,7 @@ async function repXLSX(sp){await loadXLSX();const wb=new ExcelJS.Workbook(),ws=w
     x.rows.forEach((v,k)=>{const row=w2.getRow(k+2);v.forEach((y,i)=>{const c=row.getCell(i+1);c.value=y;c.border=border;if(k%2)c.fill=fill('FAF7F3');if(x.nc.includes(i))c.numFmt='#,##0.###;[Red]-#,##0.###';
       if(i===x.color&&x.ck){const kd=x.ck(y);if(kd){const[bg,fg]=TBF[kd];c.fill=fill(bg.slice(1));c.font={bold:true,color:{argb:'FF'+fg.slice(1)}}}}})});
     if(x.rows.length)w2.autoFilter={from:{row:1,column:1},to:{row:1+x.rows.length,column:x.head.length}}}
-  if(sp.sections.length===1&&sp.sections[0].rows.length){ws.views=[{state:'frozen',ySplit:4}];ws.autoFilter={from:{row:4,column:1},to:{row:4+sp.sections[0].rows.length,column:sp.sections[0].head.length}}}
+  if(sp.sections.length===1&&sp.sections[0].rows.length){ws.views=[{state:'frozen',ySplit:3}];ws.autoFilter={from:{row:3,column:1},to:{row:3+sp.sections[0].rows.length,column:sp.sections[0].head.length}}}
   const buf=await wb.xlsx.writeBuffer();await S.dl.save({filename:sp.file+'.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}
 const REPBTN={tbpdf:['bia','pdf','Xuất PDF tồn bia'],tbxls:['bia','xls','Xuất Excel tồn bia'],nvpdf:['nvl','pdf','Xuất PDF tồn NVL'],nvxls:['nvl','xls','Xuất Excel tồn NVL']};
 document.addEventListener('click',async e=>{const id=e.target.id;if(!REPBTN[id])return;const[kind,typ,lab]=REPBTN[id],b=e.target,day=F.pdfday||todayISO(),sp=repSpec(kind,day);
