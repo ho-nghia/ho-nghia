@@ -12,6 +12,7 @@ function header(){
   ].map(([c,v,l])=>`<div class="kpi ${c}"><b>${num(v)}</b><span>${esc(l)}</span></div>`).join('');
   const last=[...S.nhap,...S.xuat].map(r=>r.ngay).filter(Boolean).sort().pop();
   $('#sub').textContent=`${num(S.nhap.length)} phiếu nhập · ${num(S.xuat.length)} phiếu xuất · ${num(S.huy.length)} phiếu hủy${last?' · cập nhật đến '+dmy(last):''} · hôm nay ${dmy(todayISO())}`;
+  mHead(biaSku,soon.length+bad.length);
   $('#runsum').textContent=live.length?`${live.length} lô · chạm vào chấm để xem chi tiết`:'';
   draw();
 }
@@ -23,6 +24,7 @@ const svg=$('#svg'),fig=$('#fig'),tip=$('#tip');
   rb.addEventListener('toggle',()=>{try{localStorage.setItem('ewb-run',rb.open?'1':'0')}catch(e){}if(rb.open)requestAnimationFrame(()=>draw())})}
 function draw(){
   if(!C)return;const W=fig.clientWidth,H=fig.clientHeight,live=C.lots.filter(l=>l.t>0&&l.hsd);
+  if(W<40||H<40)return;
   if(!live.length){svg.innerHTML=`<text x="0" y="40" style="fill:var(--mute)" font-size="15">Chưa có lô bia nào còn hàng.</text>`;return}
   const t0=Date.parse(todayISO()),ds=live.map(l=>l.d),mn=Math.min(-30,...ds),mx=Math.max(thr+60,...ds);
   const X=d=>16+(d-mn)/(mx-mn)*(W-32),y0=H-30,mt=Math.max(...live.map(l=>l.t));

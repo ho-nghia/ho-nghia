@@ -57,12 +57,12 @@ const V={
     ${rs.map((a,i)=>{const it=IT.get(a.sku);return`<div class="top10 ${bia?'':'nvl'}"><span class="rk">${i+1}</span><span class="nm"><b title="${esc(it.ten)}">${esc(it.ten)}</b><small>${esc(a.sku)} · ${esc(it.nhom)}</small></span><span class="v">${num(a.t)} <small>${esc(it.dvt||'')}</small></span><i style="width:${(a.t/m*100).toFixed(1)}%"></i></div>`}).join('')||'<p class="note">Nhóm này chưa có hàng.</p>'}
     ${!g?'<p class="note" style="margin:8px 0 0">Đang so chung mọi đơn vị (thùng, keg, kg…). Chọn 1 nhóm để so cùng đơn vị.</p>':''}</div>`};
   const recent=[...S.nhap.map(r=>({...r,k:'Nhập',ai:r.tu})),...S.xuat.map(r=>({...r,k:'Xuất',ai:r.kh})),...S.huy.map(r=>({...r,k:'Hủy',ai:r.lydo})),...S.san.flatMap(p=>[...(p.vao||[]).map(v=>({...v,ngay:p.ngay,ts:p.ts,k:'Xuất san',ai:p.so})),...(p.ra||[]).map(o=>({...o,lo:p.lonhap,ngay:p.ngay,ts:p.ts,k:'Nhập san',ai:p.so}))])].sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||(b.ts||0)-(a.ts||0)).slice(0,12);
-  return`${todoPanel()}<div class="bar"><h2>Cần xử lý trước</h2></div>
+  return`${mHome()}<div class="tqfull">${todoPanel()}<div class="bar"><h2>Cần xử lý trước</h2></div>
   <p class="note">Các lô bia còn hàng đã hết hạn hoặc còn ≤ ${thr} ngày. Nên ưu tiên xuất (FIFO) hoặc lập biên bản hủy.</p>
   ${table([{h:'Trạng thái',html:r=>tag(r.st)},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||''},{h:'Lô',f:r=>r.lo},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Còn (ngày)',n:1,f:r=>r.d},{h:'Tồn',n:1,f:r=>r.t},{h:'ĐVT',f:r=>IT.get(r.sku)?.dvt||''}],live)}
   <div class="grid2" style="margin-top:28px">${top(true)}${top(false)}</div>
   ${bonCard()}<div class="bar" style="margin-top:28px"><h2>Phát sinh gần đây</h2></div>
-  ${table([{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Loại',f:r=>r.k},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||r.ten||''},{h:'Lô',f:r=>r.lo||''},{h:'SL',n:1,f:r=>r.sl},{h:'Nguồn / Khách / Lý do',f:r=>r.ai||''}],recent)}`;
+  ${table([{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Loại',f:r=>r.k},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||r.ten||''},{h:'Lô',f:r=>r.lo||''},{h:'SL',n:1,f:r=>r.sl},{h:'Nguồn / Khách / Lý do',f:r=>r.ai||''}],recent)}</div>`;
 },
 'ton-bia'(){
   const rows=[...IT.values()].filter(i=>BIA.has(i.nhom)).map(i=>{const a=C.sk.get(i.sku)||{n:0,x:0,h:0,sr:0,sv:0,t:0};const ls=C.lots.filter(l=>l.sku===i.sku&&l.t>0).sort((a,b)=>(a.hsd||'9').localeCompare(b.hsd||'9'));
@@ -139,7 +139,7 @@ function ledger(col,title,cols,keys){
 
 let view='tong-quan';
 function render(){
-  if(!C)return;header();
+  if(!C)return;document.body.dataset.v=view;header();
   const tabs=[...document.querySelectorAll('#tabs button')];tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   const ae=document.activeElement,aid=ae?.id,pos=ae?.selectionStart;
   $('#view').innerHTML=V[view]();applySort();

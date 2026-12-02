@@ -6,7 +6,7 @@ function nhapMode(){const fe=frm.elements;if(!fe.loainhap)return;const btp=fe.lo
   if(cl&&!$('#btpmk'))$('#tpbox').insertAdjacentHTML('afterbegin',`<div id="btpmk" class="btpmk"><span>Nhập <b>bán thành phẩm chai/lon chưa dán nhãn</b>: ô mã chỉ gợi ý mã bán thành phẩm. Không tính vào thành phẩm cho tới khi lập phiếu dán nhãn.</span>
     <span class="btpmk-r">Chưa có mã? <input id="btpName" placeholder="Tên bia, vd IPA" style="width:12em"><select id="btpPack">${['Chai 330ml','Chai 500ml','Chai 250ml','Lon 330ml','Lon 500ml','Lon 250ml'].map(x=>`<option>${x}</option>`).join('')}</select><button type="button" id="btpMake">Tạo mã bán thành phẩm</button></span></div>`);
   if($('#btpmk'))$('#btpmk').style.display=cl?'':'none';
-  const d=$('#skus');if(d){const its=[...IT.values()].filter(i=>ownOk(i.sku,o)&&(cl?isBTPItem(i):!isBTPItem(i)));setDL(d,its.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}${cl?` · còn ${num(tonOf(i.sku))}`:''}</option>`).join(''))}
+  const d=$('#skus');if(d){const its=[...IT.values()].filter(i=>ownOk(i.sku,o)&&kindOk(i)&&(cl?isBTPItem(i):!isBTPItem(i)));setDL(d,its.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}${cl?` · còn ${num(tonOf(i.sku))}`:''}</option>`).join(''))}
   if(btp)nhapBtpSum();
   for(const l of lines('nhap'))if(IT.get(l.sku)){if(!ownOk(l.sku,o))bad(l,`Mã này không thuộc chủ hàng ${o}`);else if(cl&&!isBTP(l.sku))bad(l,'Đang chọn nhập bán thành phẩm chai/lon: mã này không phải bán thành phẩm');else if(!cl&&!btp&&isBTP(l.sku))bad(l,'Mã bán thành phẩm: đổi Loại nhập sang "Bán thành phẩm chai/lon"')}}
 function nhapBtpSum(){const fe=frm.elements,b=C.bon.find(x=>x.ten===fe.bon.value),lit=+fe.lit.value||0,box=$('#btpsum');if(!box)return;
