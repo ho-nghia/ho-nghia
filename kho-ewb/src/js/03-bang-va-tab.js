@@ -147,6 +147,8 @@ function render(){
 }
 function go(){const h=location.hash.slice(1);view=V[h]?h:'tong-quan';F.nhom='';F.st='';render();const t=$('#tabs'),a=t.querySelector('[aria-selected=true]');if(a&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-t.offsetLeft-t.clientWidth/2+a.offsetWidth/2}
 addEventListener('hashchange',go);
+// bảng trên điện thoại hiện dạng thẻ: mỗi ô cần nhãn cột (data-l)
+new MutationObserver(()=>{for(const c of $('#view').querySelectorAll('.stack tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe($('#view'),{childList:true});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
 $('#view').addEventListener('input',e=>{const t=e.target;
   if(t.id==='q')F.q=t.value;else if(t.id==='zero')F.zero=t.checked;else if(t.id==='mall')F.monthAll=t.checked;else if(t.id==='month'){if(!t.value)return;F.month=t.value}else if(['nhom','chu','st','kind','tqb','tqn'].includes(t.id)){F[t.id]=t.value;if(t.id==='kind')F.nhom=''}else return;render()});

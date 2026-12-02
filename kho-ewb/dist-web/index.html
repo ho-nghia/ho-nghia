@@ -360,7 +360,6 @@ header #ewbUserBar{color:#cbd5e1}
 @media(max-width:760px){.dwrap{display:block;position:relative}.dwrap em{display:block;position:absolute;left:11px;top:3px;font-style:normal;font-size:10.5px;color:var(--mute);pointer-events:none;z-index:1}.dwrap input{width:100%;padding-top:13px!important}}
 #frm.picking .dact{margin-top:46vh}@media(max-width:760px){dialog .ln input[name=sku]{scroll-margin-top:70px}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -770,6 +769,8 @@ function render(){
 }
 function go(){const h=location.hash.slice(1);view=V[h]?h:'tong-quan';F.nhom='';F.st='';render();const t=$('#tabs'),a=t.querySelector('[aria-selected=true]');if(a&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-t.offsetLeft-t.clientWidth/2+a.offsetWidth/2}
 addEventListener('hashchange',go);
+// bảng trên điện thoại hiện dạng thẻ: mỗi ô cần nhãn cột (data-l)
+new MutationObserver(()=>{for(const c of $('#view').querySelectorAll('.stack tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe($('#view'),{childList:true});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
 $('#view').addEventListener('input',e=>{const t=e.target;
   if(t.id==='q')F.q=t.value;else if(t.id==='zero')F.zero=t.checked;else if(t.id==='mall')F.monthAll=t.checked;else if(t.id==='month'){if(!t.value)return;F.month=t.value}else if(['nhom','chu','st','kind','tqb','tqn'].includes(t.id)){F[t.id]=t.value;if(t.id==='kind')F.nhom=''}else return;render()});
@@ -933,9 +934,10 @@ frm.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){ad
   if(e.target.id==='pasteBtn')doPaste()});
 frm.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON')return;e.preventDefault();
   const row=e.target.closest('.ln');if(row&&e.target.name==='sl'&&row===row.parentElement.lastElementChild){const k=[...row.classList].find(c=>LN[c]);addLine(k,true)}});
-async function saveMany(col,recs){const b=$('#save');let i=0;
-  try{for(const r of recs){b.textContent=`Đang lưu ${i+1}/${recs.length}…`;await S.db.collection(col).add(r);i++}}
-  catch(x){throw`Đã lưu ${i}/${recs.length} dòng thì lỗi: ${x?.message||x}. Các dòng đã lưu nằm trong danh sách; kiểm tra rồi nhập tiếp phần còn lại.`}}
+async function saveMany(col,recs){const b=$('#save');let i=0,bad=null;
+  for(let k=0;k<recs.length&&!bad;k+=10){b.textContent=`Đang lưu ${Math.min(k+10,recs.length)}/${recs.length}…`;
+    for(const r of await Promise.allSettled(recs.slice(k,k+10).map(r=>S.db.collection(col).add(r))))if(r.status==='fulfilled')i++;else bad=bad||r.reason}
+  if(bad)throw`Đã lưu ${i}/${recs.length} dòng thì lỗi: ${bad?.message||bad}. Các dòng đã lưu nằm trong danh sách; kiểm tra rồi nhập tiếp phần còn lại.`}
 frm.addEventListener('submit',async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(frm));for(const k in fd)fd[k]=String(fd[k]).trim();const err=$('#err');err.textContent='';
   const save=$('#save');
   try{
@@ -2048,7 +2050,7 @@ function mCompact(){if(!isPhone()||!['nhap','xuat'].includes(mode))return;const 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b&&!b.closest('dialog')&&dlg.open)mCompact()});
 // ---------- ô chọn mã hàng: gõ tên / nhóm / mã, không dấu cũng được (thay danh sách gợi ý của trình duyệt) ----------
 // vd "ipa" → keg IPA, lon IPA · "malt" → các loại malt · "citra" → hop Citra. Vẫn giữ bộ lọc của phiếu (chủ hàng, bia/NVL, bán thành phẩm…).
-const nd=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
+const nd=flN;
 let PK=null;
 function pickClose(){if(PK){PK.box.remove();PK=null}setTimeout(()=>{if(!PK)frm.classList.remove('picking')},400)}
 function pickShow(i){const id=i.getAttribute('list');if(id){i.dataset.dl=id;i.removeAttribute('list')}const dl=document.getElementById(i.dataset.dl||'');if(!dl)return;
@@ -2076,6 +2078,9 @@ frm.addEventListener('input',e=>{const row=e.target.closest('.ln.nhap');if(!row)
   sm.querySelector('.lohsd')?.remove();sm.insertAdjacentHTML('beforeend',`<span class="lohsd"> · ${lo?'Lô <b>'+esc(lo)+'</b>':'chưa có lô'} · ${hsd?'HSD <b>'+dmy(hsd)+'</b>':'HSD chưa có'} <u>sửa</u></span>`)});
 frm.addEventListener('click',e=>{const s=e.target.closest('.ln.nhap .lohsd');if(s)s.closest('.ln').classList.toggle('man')});
 // ---------- data ----------
+// nhiều thay đổi dữ liệu liền nhau (mở trang, lưu phiếu nhiều dòng) chỉ tính lại + vẽ lại 1 lần
+let refreshing=0;
+function refresh(){if(refreshing)return;refreshing=setTimeout(()=>{refreshing=0;compute();render();queueTodo()},30)}
 catalog();compute();go();
 (async()=>{
   const db=await claude.use('db').catch(()=>null);
@@ -2086,7 +2091,7 @@ catalog();compute();go();
   if(!S.write)document.querySelectorAll('header [data-new]').forEach(b=>b.hidden=true);
   const tm=setTimeout(()=>msg('Chưa tải được dữ liệu, vui lòng chờ hoặc kiểm tra kết nối.'),10000);
   for(const col of COLS)
-    db.collection(col).onSnapshot(s=>{S[col]=s.docs.map(d=>({id:d.id,...d.data()}));S.got[col]=1;if(!s.metadata.fromCache&&Object.keys(S.got).length===COLS.length){clearTimeout(tm);msg('')}compute();render();queueTodo()},e=>{clearTimeout(tm);msg('Lỗi tải dữ liệu ('+col+'): '+e.message)});
+    db.collection(col).onSnapshot(s=>{S[col]=s.docs.map(d=>({id:d.id,...d.data()}));S.got[col]=1;if(!s.metadata.fromCache&&Object.keys(S.got).length===COLS.length){clearTimeout(tm);msg('')}refresh()},e=>{clearTimeout(tm);msg('Lỗi tải dữ liệu ('+col+'): '+e.message)});
   const d=await claude.use('downloads').catch(()=>null);if(d){S.dl=d;$('#exp').hidden=false}
 })();
 }

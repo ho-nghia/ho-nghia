@@ -156,9 +156,10 @@ frm.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){ad
   if(e.target.id==='pasteBtn')doPaste()});
 frm.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON')return;e.preventDefault();
   const row=e.target.closest('.ln');if(row&&e.target.name==='sl'&&row===row.parentElement.lastElementChild){const k=[...row.classList].find(c=>LN[c]);addLine(k,true)}});
-async function saveMany(col,recs){const b=$('#save');let i=0;
-  try{for(const r of recs){b.textContent=`Đang lưu ${i+1}/${recs.length}…`;await S.db.collection(col).add(r);i++}}
-  catch(x){throw`Đã lưu ${i}/${recs.length} dòng thì lỗi: ${x?.message||x}. Các dòng đã lưu nằm trong danh sách; kiểm tra rồi nhập tiếp phần còn lại.`}}
+async function saveMany(col,recs){const b=$('#save');let i=0,bad=null;
+  for(let k=0;k<recs.length&&!bad;k+=10){b.textContent=`Đang lưu ${Math.min(k+10,recs.length)}/${recs.length}…`;
+    for(const r of await Promise.allSettled(recs.slice(k,k+10).map(r=>S.db.collection(col).add(r))))if(r.status==='fulfilled')i++;else bad=bad||r.reason}
+  if(bad)throw`Đã lưu ${i}/${recs.length} dòng thì lỗi: ${bad?.message||bad}. Các dòng đã lưu nằm trong danh sách; kiểm tra rồi nhập tiếp phần còn lại.`}
 frm.addEventListener('submit',async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(frm));for(const k in fd)fd[k]=String(fd[k]).trim();const err=$('#err');err.textContent='';
   const save=$('#save');
   try{

@@ -97,7 +97,7 @@ function mCompact(){if(!isPhone()||!['nhap','xuat'].includes(mode))return;const 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b&&!b.closest('dialog')&&dlg.open)mCompact()});
 // ---------- ô chọn mã hàng: gõ tên / nhóm / mã, không dấu cũng được (thay danh sách gợi ý của trình duyệt) ----------
 // vd "ipa" → keg IPA, lon IPA · "malt" → các loại malt · "citra" → hop Citra. Vẫn giữ bộ lọc của phiếu (chủ hàng, bia/NVL, bán thành phẩm…).
-const nd=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
+const nd=flN;
 let PK=null;
 function pickClose(){if(PK){PK.box.remove();PK=null}setTimeout(()=>{if(!PK)frm.classList.remove('picking')},400)}
 function pickShow(i){const id=i.getAttribute('list');if(id){i.dataset.dl=id;i.removeAttribute('list')}const dl=document.getElementById(i.dataset.dl||'');if(!dl)return;
