@@ -31,8 +31,8 @@ const nhoms=bia=>[...new Set([...IT.values()].map(i=>i.nhom).filter(n=>n&&BIA.ha
 
 // thẻ tóm tắt tank ở Tổng quan
 // tank trực quan: hình bồn có mức bia, màu theo loại bia, tên bia + trạng thái
-const VCOL=[[/stout|porter|dark|đen/i,'#6d4c41'],[/rose|rosé|berr|dâu|pomelo|bưởi|ổi|hibiscus/i,'#f48fb1'],[/cider|táo|apple/i,'#9ccc65'],[/ipa|hazy|amber|red/i,'#f6a03c'],[/wit|wheat|blanc|lúa mì/i,'#f3e27a'],[/pils|lager|pale|summer|golden|blonde/i,'#ecc94b'],[/sour|gose|passion|chanh|lime/i,'#7fd3c4']];
-const VPAL=['#9cc9e6','#b39ddb','#ff8a65','#c5d86d','#67c7c0','#e57373'];
+const VCOL=[[/stout|porter|dark|đen/i,'#6d4c41'],[/rose|rosé|berr|dâu|pomelo|bưởi|ổi|hibiscus/i,'#f48fb1'],[/cider|táo|apple/i,'#86dc8f'],[/ipa|hazy|amber|red/i,'#ff8f6b'],[/wit|wheat|blanc|lúa mì/i,'#f3e27a'],[/pils|lager|pale|summer|golden|blonde/i,'#e4e44c'],[/sour|gose|passion|chanh|lime/i,'#a6d9de']];
+const VPAL=['#a6d9de','#c9b8f0','#ff8f6b','#e4e44c','#86dc8f','#f7b3a1'];
 function vColor(bia){bia=String(bia||'');for(const[r,c]of VCOL)if(r.test(bia))return c;let h=0;for(const ch of flN(bia))h=(h*31+ch.charCodeAt(0))>>>0;return VPAL[h%VPAL.length]}
 function vTag(b){if(b.level<=0.5)return['',''];for(const[f,l]of MOC.slice(1)){const d=days(b[f]);if(d!==null&&d>=0&&d<=2)return[`${l.toLowerCase()} ${d===0?'hôm nay':d===1?'mai':'2 ngày'}`,'soon']}
   const me=b.me,dl=me?.ngaysan?days(me.ngaysan):null;if(dl!==null&&dl>0)return[`lên men · ${dl} ngày`,'info'];if(me?.chiet>0)return['đang chiết','ok'];return['sẵn sàng chiết','ok']}

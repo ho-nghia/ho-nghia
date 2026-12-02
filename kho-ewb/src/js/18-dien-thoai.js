@@ -7,7 +7,7 @@ function mHead(biaSku,nXL){const t=todayISO(),xk=new Set(S.xuat.filter(r=>r.ngay
   $('#mdate').textContent=dmy(t);
   $('#mkpi').innerHTML=[['Mã bia còn hàng',num(biaSku),''],['Phiếu nhập / xuất',`${nk} / ${xk}`,''],['Lô cần xử lý',num(nXL),nXL?'soon':'']]
     .map(([l,v,c])=>`<div class="${c}"><small>${l}</small><b>${v}</b></div>`).join('')}
-const MACT=[['nhap','bia','Nhập bia','🍺','#dcfce7'],['nhap','nvl','Nhập NVL','📦','#dbeafe'],['xuat','bia','Xuất bia','🚚','#ffedd5'],['xuat','nvl','Xuất NVL','⚗️','#ede9fe']];
+const MACT=[['nhap','bia','Nhập bia','🍺','var(--lime)'],['nhap','nvl','Nhập NVL','📦','var(--teal)'],['xuat','bia','Xuất bia','🚚','var(--coral)'],['xuat','nvl','Xuất NVL','⚗️','var(--mint)']];
 const mAct=([m,k,t,ic,bg])=>`<button type="button" class="mq-a" data-new="${m}" data-kind="${k}"><i style="background:${bg}">${ic}</i>${t}</button>`;
 function mHome(){const w=S.write&&S.db;
   return`<section class="mhome">${w?`<div class="mqa">${MACT.map(mAct).join('')}</div>`:''}
@@ -94,7 +94,7 @@ function mCompact(){if(!isPhone()||!['nhap','xuat'].includes(mode))return;const 
   for(const box of frm.querySelectorAll('.lines')){const em=[...box.children].filter(r=>!val(r,'sku'));em.slice(em.length===box.children.length?1:0).forEach(r=>r.remove())}
   const add=frm.querySelector('.sec [data-add]');if(add){add.textContent='+ Thêm mặt hàng';const box=frm.querySelector('.lines');box.after(add);add.classList.add('madd')}
   stepify(frm)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b&&!b.closest('dialog')&&dlg.open)mCompact()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b&&!b.closest('dialog')&&dlg.open){mCompact();setTimeout(()=>{if(PK)pickShow(PK.i)},0)}});
 // ---------- ô chọn mã hàng: gõ tên / nhóm / mã, không dấu cũng được (thay danh sách gợi ý của trình duyệt) ----------
 // vd "ipa" → keg IPA, lon IPA · "malt" → các loại malt · "citra" → hop Citra. Vẫn giữ bộ lọc của phiếu (chủ hàng, bia/NVL, bán thành phẩm…).
 const nd=flN;
