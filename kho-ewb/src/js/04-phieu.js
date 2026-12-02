@@ -11,7 +11,7 @@ const tonSku=sku=>C.sk.get(sku)?.t||0;
 function sanSrcKey(){const v=lines('vao').find(l=>IT.get(l.sku)),K=frm.elements.klma?.value?C.kl.find(k=>k.ma===frm.elements.klma.value):null;const sku=v?.sku||K?.sku;return sku?{sku,k:bkey(IT.get(sku)?.ten)}:null}
 function sanFilter(){const dl=$('#raskus'),h=$('#raHint');if(!dl)return;const s=sanSrcKey();
   const ok=[...IT.values()].filter(i=>isKeg(i.sku)&&(!s||bkey(i.ten)===s.k));
-  dl.innerHTML=ok.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)} · còn ${num(tonSku(i.sku))}</option>`).join('');
+  setDL(dl,ok.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)} · còn ${num(tonSku(i.sku))}</option>`).join(''));
   h.innerHTML=s?`Chỉ chọn được bia cùng loại với <b>${esc(s.sku)}</b>: ${ok.map(i=>esc(i.sku)).join(', ')}`:'Chọn keg đem san trước, danh sách sẽ chỉ hiện bia cùng loại.';
   if(s)for(const l of lines('ra'))if(IT.get(l.sku)&&bkey(IT.get(l.sku).ten)!==s.k)bad(l,'Khác loại bia với keg đem san')}
 const dl=(id,arr)=>`<datalist id="${id}">${arr.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`;

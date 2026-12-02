@@ -407,6 +407,8 @@ function litre(sku){const i=IT.get(sku)||{},q=String(i.quycach||''),t=String(i.t
   if(m=t.match(/keg\s*(\d+)/i))return +m[1];
   if(m=t.match(/(\d+)\s*ml\s*x\s*(\d+)/i))return +m[1]*+m[2]/1000;return 0}
 const n0=v=>+v||0;
+// chỉ ghi lại danh sách gợi ý khi nội dung đổi (ghi lại lúc đang gõ sẽ làm mất danh sách thả xuống)
+const setDL=(d,html)=>{if(d&&d._h!==html){d.innerHTML=html;d._h=html}};
 // khóa "loại bia": bỏ phần bao bì (keg30, chai 330ml x 24, lon…) và thương hiệu East West
 const bkey=t=>{let s=String(t||'').toLowerCase().normalize('NFC').replace(/\(.*?\)/g,' ');
   s=s.replace(/^.*?\b(keg\s*\d*\s*l?|chai|lon)\b(\s*\d+(?:[.,]\d+)?\s*ml)?(\s*x\s*\d+)?\s*(-\s*)?/,'');
@@ -637,7 +639,7 @@ const tonSku=sku=>C.sk.get(sku)?.t||0;
 function sanSrcKey(){const v=lines('vao').find(l=>IT.get(l.sku)),K=frm.elements.klma?.value?C.kl.find(k=>k.ma===frm.elements.klma.value):null;const sku=v?.sku||K?.sku;return sku?{sku,k:bkey(IT.get(sku)?.ten)}:null}
 function sanFilter(){const dl=$('#raskus'),h=$('#raHint');if(!dl)return;const s=sanSrcKey();
   const ok=[...IT.values()].filter(i=>isKeg(i.sku)&&(!s||bkey(i.ten)===s.k));
-  dl.innerHTML=ok.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)} · còn ${num(tonSku(i.sku))}</option>`).join('');
+  setDL(dl,ok.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)} · còn ${num(tonSku(i.sku))}</option>`).join(''));
   h.innerHTML=s?`Chỉ chọn được bia cùng loại với <b>${esc(s.sku)}</b>: ${ok.map(i=>esc(i.sku)).join(', ')}`:'Chọn keg đem san trước, danh sách sẽ chỉ hiện bia cùng loại.';
   if(s)for(const l of lines('ra'))if(IT.get(l.sku)&&bkey(IT.get(l.sku).ten)!==s.k)bad(l,'Khác loại bia với keg đem san')}
 const dl=(id,arr)=>`<datalist id="${id}">${arr.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`;
@@ -835,7 +837,7 @@ const flItems=()=>[...new Set(flLists().flatMap(d=>flAll(d).map(x=>x[0])))].map(
 const flOk=it=>(!FLF.nhom||it.nhom===FLF.nhom)&&(!FLF.loai||flFam(it)===FLF.loai);
 function flApply(){const bar=frm.querySelector('#flbar');if(!bar)return;const its=flItems();
   for(const d of flLists()){const keep=flAll(d).filter(([v])=>{const it=IT.get(v);return!it||flOk(it)});
-    d.innerHTML=keep.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');d._mine=d.innerHTML}
+    setDL(d,keep.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join(''));d._mine=d.innerHTML}
   const n=its.filter(flOk).length;bar.querySelector('#flcnt').textContent=FLF.nhom||FLF.loai?`${n}/${its.length} mã phù hợp`:`${its.length} mã`}
 function flLoaiOpts(){const s=frm.querySelector('#flLoai');if(!s)return;const fam=[...new Set(flItems().filter(i=>!FLF.nhom||i.nhom===FLF.nhom).map(flFam).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
   if(FLF.loai&&!fam.includes(FLF.loai))FLF.loai='';s.innerHTML=`<option value="">Tất cả loại bia</option>`+fam.map(f=>`<option ${f===FLF.loai?'selected':''}>${esc(f)}</option>`).join('');s.disabled=!fam.length}
@@ -844,7 +846,7 @@ function flBuild(){if(!FL_MODES.has(mode)||!dlg.open||frm.querySelector('#flbar'
   h.insertAdjacentHTML('afterend',`<div id="flbar" class="flbar"><b>Lọc mã:</b><select id="flNhom" aria-label="Lọc nhóm hàng"><option value="">Tất cả nhóm</option>${nh.map(x=>`<option>${esc(x)}</option>`).join('')}</select><select id="flLoai" aria-label="Lọc loại bia"></select><small id="flcnt"></small></div>`);
   flLoaiOpts();flApply()}
 new MutationObserver(()=>flBuild()).observe(frm,{childList:true});
-frm.addEventListener('input',e=>{const t=e.target;if(t.id==='flNhom'){FLF.nhom=t.value;flLoaiOpts()}else if(t.id==='flLoai')FLF.loai=t.value;if(frm.querySelector('#flbar'))flApply()});
+frm.addEventListener('input',e=>{const t=e.target;if(t.id==='flNhom'){FLF.nhom=t.value;flLoaiOpts()}else if(t.id==='flLoai')FLF.loai=t.value;else return;if(frm.querySelector('#flbar'))flApply()});
 
 
 // ================= mở rộng: sửa/hủy, bồn chứa, chiết, nấu, công thức =================
@@ -1121,7 +1123,7 @@ function bonAllowed(b){if(!b)return null;if(b.bia&&!b.me?.bia)b={...b,me:{...(b.
 // phiếu chiết: lọc mã được chiết theo tank, gợi ý keg lẻ và mã bán thành phẩm
 function chietFilter(){const b=C.bon.find(x=>x.ten===frm.elements.bon?.value),a=bonAllowed(b),dl=$('#chietskus');if(!dl)return;
   const items=(a?a.items:[...IT.values()].filter(i=>BIA.has(i.nhom))).filter(i=>chietOk(i.sku));
-  dl.innerHTML=items.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}</option>`).join('');
+  setDL(dl,items.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}</option>`).join(''));
   frm.querySelectorAll('#L-nhap [name=sku]').forEach(x=>x.setAttribute('list','chietskus'));
   $('#chHint').innerHTML=!b?'':a?`Bồn <b>${esc(b.ten)}</b> đang chứa <b>${esc(a.ten)}</b> → chỉ chiết được: ${items.map(i=>`<b>${esc(i.sku)}</b>`).join(', ')}`:`Chưa xác định được bồn ${esc(b.ten)} chứa bia gì (đặt tên bồn theo loại bia hoặc ghi tên bia ở phiếu nấu), nên hiện tất cả mã bia.`;
   if(a)for(const l of lines('nhap'))if(IT.get(l.sku)&&!a.set.has(l.sku))bad(l,`Bồn ${b.ten} chứa ${a.ten}, không chiết được mã này`)
@@ -1623,7 +1625,7 @@ function nhapMode(){const fe=frm.elements;if(!fe.loainhap)return;const btp=fe.lo
   if(cl&&!$('#btpmk'))$('#tpbox').insertAdjacentHTML('afterbegin',`<div id="btpmk" class="btpmk"><span>Nhập <b>bán thành phẩm chai/lon chưa dán nhãn</b>: ô mã chỉ gợi ý mã bán thành phẩm. Không tính vào thành phẩm cho tới khi lập phiếu dán nhãn.</span>
     <span class="btpmk-r">Chưa có mã? <input id="btpName" placeholder="Tên bia, vd IPA" style="width:12em"><select id="btpPack">${['Chai 330ml','Chai 500ml','Chai 250ml','Lon 330ml','Lon 500ml','Lon 250ml'].map(x=>`<option>${x}</option>`).join('')}</select><button type="button" id="btpMake">Tạo mã bán thành phẩm</button></span></div>`);
   if($('#btpmk'))$('#btpmk').style.display=cl?'':'none';
-  const d=$('#skus');if(d){const its=[...IT.values()].filter(i=>ownOk(i.sku,o)&&(cl?isBTPItem(i):!isBTPItem(i)));d.innerHTML=its.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}${cl?` · còn ${num(tonOf(i.sku))}`:''}</option>`).join('')}
+  const d=$('#skus');if(d){const its=[...IT.values()].filter(i=>ownOk(i.sku,o)&&(cl?isBTPItem(i):!isBTPItem(i)));setDL(d,its.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}${cl?` · còn ${num(tonOf(i.sku))}`:''}</option>`).join(''))}
   if(btp)nhapBtpSum();
   for(const l of lines('nhap'))if(IT.get(l.sku)){if(!ownOk(l.sku,o))bad(l,`Mã này không thuộc chủ hàng ${o}`);else if(cl&&!isBTP(l.sku))bad(l,'Đang chọn nhập bán thành phẩm chai/lon: mã này không phải bán thành phẩm');else if(!cl&&!btp&&isBTP(l.sku))bad(l,'Mã bán thành phẩm: đổi Loại nhập sang "Bán thành phẩm chai/lon"')}}
 function nhapBtpSum(){const fe=frm.elements,b=C.bon.find(x=>x.ten===fe.bon.value),lit=+fe.lit.value||0,box=$('#btpsum');if(!box)return;

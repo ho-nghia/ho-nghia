@@ -67,7 +67,7 @@ function bonAllowed(b){if(!b)return null;if(b.bia&&!b.me?.bia)b={...b,me:{...(b.
 // phiếu chiết: lọc mã được chiết theo tank, gợi ý keg lẻ và mã bán thành phẩm
 function chietFilter(){const b=C.bon.find(x=>x.ten===frm.elements.bon?.value),a=bonAllowed(b),dl=$('#chietskus');if(!dl)return;
   const items=(a?a.items:[...IT.values()].filter(i=>BIA.has(i.nhom))).filter(i=>chietOk(i.sku));
-  dl.innerHTML=items.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}</option>`).join('');
+  setDL(dl,items.map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}</option>`).join(''));
   frm.querySelectorAll('#L-nhap [name=sku]').forEach(x=>x.setAttribute('list','chietskus'));
   $('#chHint').innerHTML=!b?'':a?`Bồn <b>${esc(b.ten)}</b> đang chứa <b>${esc(a.ten)}</b> → chỉ chiết được: ${items.map(i=>`<b>${esc(i.sku)}</b>`).join(', ')}`:`Chưa xác định được bồn ${esc(b.ten)} chứa bia gì (đặt tên bồn theo loại bia hoặc ghi tên bia ở phiếu nấu), nên hiện tất cả mã bia.`;
   if(a)for(const l of lines('nhap'))if(IT.get(l.sku)&&!a.set.has(l.sku))bad(l,`Bồn ${b.ten} chứa ${a.ten}, không chiết được mã này`)

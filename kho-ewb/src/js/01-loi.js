@@ -32,6 +32,8 @@ function litre(sku){const i=IT.get(sku)||{},q=String(i.quycach||''),t=String(i.t
   if(m=t.match(/keg\s*(\d+)/i))return +m[1];
   if(m=t.match(/(\d+)\s*ml\s*x\s*(\d+)/i))return +m[1]*+m[2]/1000;return 0}
 const n0=v=>+v||0;
+// chỉ ghi lại danh sách gợi ý khi nội dung đổi (ghi lại lúc đang gõ sẽ làm mất danh sách thả xuống)
+const setDL=(d,html)=>{if(d&&d._h!==html){d.innerHTML=html;d._h=html}};
 // khóa "loại bia": bỏ phần bao bì (keg30, chai 330ml x 24, lon…) và thương hiệu East West
 const bkey=t=>{let s=String(t||'').toLowerCase().normalize('NFC').replace(/\(.*?\)/g,' ');
   s=s.replace(/^.*?\b(keg\s*\d*\s*l?|chai|lon)\b(\s*\d+(?:[.,]\d+)?\s*ml)?(\s*x\s*\d+)?\s*(-\s*)?/,'');

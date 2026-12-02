@@ -13,7 +13,7 @@ const flItems=()=>[...new Set(flLists().flatMap(d=>flAll(d).map(x=>x[0])))].map(
 const flOk=it=>(!FLF.nhom||it.nhom===FLF.nhom)&&(!FLF.loai||flFam(it)===FLF.loai);
 function flApply(){const bar=frm.querySelector('#flbar');if(!bar)return;const its=flItems();
   for(const d of flLists()){const keep=flAll(d).filter(([v])=>{const it=IT.get(v);return!it||flOk(it)});
-    d.innerHTML=keep.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');d._mine=d.innerHTML}
+    setDL(d,keep.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join(''));d._mine=d.innerHTML}
   const n=its.filter(flOk).length;bar.querySelector('#flcnt').textContent=FLF.nhom||FLF.loai?`${n}/${its.length} mã phù hợp`:`${its.length} mã`}
 function flLoaiOpts(){const s=frm.querySelector('#flLoai');if(!s)return;const fam=[...new Set(flItems().filter(i=>!FLF.nhom||i.nhom===FLF.nhom).map(flFam).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
   if(FLF.loai&&!fam.includes(FLF.loai))FLF.loai='';s.innerHTML=`<option value="">Tất cả loại bia</option>`+fam.map(f=>`<option ${f===FLF.loai?'selected':''}>${esc(f)}</option>`).join('');s.disabled=!fam.length}
@@ -22,6 +22,6 @@ function flBuild(){if(!FL_MODES.has(mode)||!dlg.open||frm.querySelector('#flbar'
   h.insertAdjacentHTML('afterend',`<div id="flbar" class="flbar"><b>Lọc mã:</b><select id="flNhom" aria-label="Lọc nhóm hàng"><option value="">Tất cả nhóm</option>${nh.map(x=>`<option>${esc(x)}</option>`).join('')}</select><select id="flLoai" aria-label="Lọc loại bia"></select><small id="flcnt"></small></div>`);
   flLoaiOpts();flApply()}
 new MutationObserver(()=>flBuild()).observe(frm,{childList:true});
-frm.addEventListener('input',e=>{const t=e.target;if(t.id==='flNhom'){FLF.nhom=t.value;flLoaiOpts()}else if(t.id==='flLoai')FLF.loai=t.value;if(frm.querySelector('#flbar'))flApply()});
+frm.addEventListener('input',e=>{const t=e.target;if(t.id==='flNhom'){FLF.nhom=t.value;flLoaiOpts()}else if(t.id==='flLoai')FLF.loai=t.value;else return;if(frm.querySelector('#flbar'))flApply()});
 
 
