@@ -40,7 +40,8 @@ function computeTodo(){const T=[],add=(cap,muc,viec,ct,tab,ext={})=>T.push({cap,
 // tên ngắn cho bia: "Bia lon 500ml x 12 Trifecta IPA" → "Trifecta IPA · lon 500"
 function shortBia(sku){const t=String(IT.get(sku)?.ten||sku),m=t.match(/\b(lon|chai)\s*(\d+)\s*ml/i),pk=isKeg(sku)?packName(sku):m?m[1].toLowerCase()+' '+m[2]:'';
   const n=(t.includes(' - ')?t.slice(t.indexOf(' - ')+3):t.replace(/^bia\s+/i,'').replace(/^(lon|chai|keg)\s*\d*\s*(ml|l)?\s*(x\s*\d+)?\s*/i,'')).trim()||t;return pk?`${n} · ${pk}`:n}
-function todoShort(t){const it=IT.get(t.sku),dv=it?.dvt||'',nm=t.sku?(isBia(t.sku)?shortBia(t.sku):it?.ten||t.sku):'';
+function todoShort(t){const r=todoShort0(t),L=t.sku&&t.lo?C.lots.find(l=>l.sku===t.sku&&l.lo===t.lo):null;r.hsd=t.hsd||L?.hsd||null;return r}
+function todoShort0(t){const it=IT.get(t.sku),dv=it?.dvt||'',nm=t.sku?(isBia(t.sku)?shortBia(t.sku):it?.ten||t.sku):'';
   if(t.muc==='Bia hư')return{n:nm,lo:t.lo,d:`${num(t.ton)} ${dv} hư`,a:'Hủy / xuất trả'};
   if(t.muc==='Hạn dùng'){const L=C.lots.find(l=>l.sku===t.sku&&l.lo===t.lo),d=L?.d??0,q=`${num(t.ton)} ${dv}`;
     return d<0?{n:nm,lo:t.lo,d:`quá hạn ${-d} ngày · ${q}`,a:'Hủy'}:{n:nm,lo:t.lo,d:`còn ${d} ngày · ${q}`,a:d<=30?'Xuất ngay':'Ưu tiên xuất'}}
@@ -49,7 +50,7 @@ function todoShort(t){const it=IT.get(t.sku),dv=it?.dvt||'',nm=t.sku?(isBia(t.sk
   if(t.thieu)return{n:t.viec,d:`thiếu ${t.thieu.length} loại NVL`,a:'Đặt mua'};
   return{n:t.viec,d:'',a:''}}
 function todoPanel(){const T=C.todo||[];if(!T.length)return`<div class="card todo" style="margin-bottom:28px"><h3>Việc cần làm hôm nay</h3><p class="note" style="margin:0">Không có việc gì cần xử lý. Kho ổn.</p></div>`;
-  const cnt=k=>T.filter(t=>t.cap===k).length,row=t=>{const x=todoShort(t);return`<li class="c${t.cap}" title="${esc(t.viec+' — '+t.ct)}"><a href="#${t.tab}"><span class="tn"><b>${esc(x.n)}</b>${x.lo?`<small>${esc(x.lo)}</small>`:''}</span><span class="td">${esc(x.d)}</span>${x.a?`<em>${esc(x.a)}</em>`:''}</a></li>`};
+  const cnt=k=>T.filter(t=>t.cap===k).length,row=t=>{const x=todoShort(t);return`<li class="c${t.cap}" title="${esc(t.viec+' — '+t.ct)}"><a href="#${t.tab}"><span class="tn"><b>${esc(x.n)}</b>${x.hsd?`<small>HSD ${dmy(x.hsd)}</small>`:''}</span><span class="td">${esc(x.d)}</span>${x.a?`<em>${esc(x.a)}</em>`:''}</a></li>`};
   return`<div class="card todo" style="margin-bottom:28px"><h3>Việc cần làm hôm nay ${[1,2,3].map(k=>cnt(k)?`<span class="tc c${k}">${cnt(k)} ${CAP[k][0].toLowerCase()}</span>`:'').join('')}</h3><ul>${T.slice(0,12).map(row).join('')}</ul>${T.length>12?`<details><summary>Xem thêm ${T.length-12} việc</summary><ul>${T.slice(12).map(row).join('')}</ul></details>`:''}</div>`}
 let todoLast=null,todoTimer=0;
 function queueTodo(){if(!S.db||!S.write||Object.keys(S.got).length<COLS.length)return;const snap={ngay:todayISO(),nguong_hsd:thr,dem:{gap:0,sap_toi:0,theo_doi:0},

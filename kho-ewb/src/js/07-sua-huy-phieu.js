@@ -1,7 +1,7 @@
-// ---------- nút trên từng dòng: sửa / xóa / hủy phiếu ----------
+// ---------- nút trên từng dòng: chỉ Sửa / Xóa ----------
 function rowAct(col,r){const del=`<button class="del b-del" data-del="${esc(col)}" data-id="${esc(r.id)}" title="Xóa riêng dòng này">Xóa</button>`;
   if(col!=='nhap'&&col!=='xuat')return del;
-  return`<div class="act nw"><button class="b-edit" data-new="suadong" data-col="${col}" data-id="${esc(r.id)}">Sửa</button>${del}${r.so?`<button class="del b-void" data-delso="${esc(r.so)}" title="Xóa toàn bộ các dòng của phiếu ${esc(r.so)}">Hủy phiếu</button>`:''}${r.bon&&r.so&&col==='nhap'?`<button class="b-pdf" data-pdf="${esc(r.so)}" title="Tải phiếu chiết PDF">PDF</button>`:''}</div>`}
+  return`<div class="act nw"><button class="b-edit" data-new="suadong" data-col="${col}" data-id="${esc(r.id)}">Sửa</button>${del}</div>`}
 const docsOfSo=so=>[...S.nhap.filter(r=>r.so===so).map(r=>['nhap',r.id]),...S.xuat.filter(r=>r.so===so).map(r=>['xuat',r.id]),...S.bonlog.filter(r=>r.so===so).map(r=>['bonlog',r.id]),...S.kegle.filter(r=>r.so===so).map(r=>['kegle',r.id])];
 $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-delso]');if(!b)return;const so=b.dataset.delso,ds=docsOfSo(so);
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=`Hủy ${ds.length} dòng?`;setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Hủy phiếu'}},5000);return}

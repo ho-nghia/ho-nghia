@@ -2,7 +2,8 @@
 function table(cols,rows,{foot=null,cls='stack',row=null}={}){
   if(!rows.length)return`<div class="empty">Không có dòng nào phù hợp.</div>`;
   const th=cols.map(c=>`<th class="${c.n?'n':''}${c.cls?' '+c.cls:''}">${esc(c.h)}</th>`).join('');
-  const tr=rows.map(r=>'<tr'+(row?` class="${row(r)}"`:'')+'>'+cols.map(c=>`<td class="${c.n?'n':c.d?'d':''}${/^Tên/.test(c.h)?' nm':''}${c.cls?' '+c.cls:''}">${c.html?c.html(r):esc(c.n?num(c.f(r)):c.f(r))}</td>`).join('')+'</tr>').join('');
+  const NW=/^(Ngày|Số phiếu|Số BB|Mã SKU|Mã keg lẻ|Lô|Lô nhập|HSD|NSX|PO|Số lượng|ĐVT|Loại|Nhóm|Chủ hàng|Khách hàng|Nhập từ|Quy cách)$/,LG=/^(Lý do|Lý do nhập|Ghi chú|Nguồn \/ Khách \/ Lý do)$/;
+  const tr=rows.map(r=>'<tr'+(row?` class="${row(r)}"`:'')+'>'+cols.map(c=>{const v=c.html?c.html(r):esc(c.n?num(c.f(r)):c.f(r)),lg=LG.test(c.h);return`<td class="${c.n?'n':c.d?'d':''}${/^Tên/.test(c.h)?' nm':''}${NW.test(c.h)?' nw':''}${lg?' lg':''}${c.cls?' '+c.cls:''}"${lg&&!c.html?` title="${v}"`:''}>${v}</td>`}).join('')+'</tr>').join('');
   const tf=foot?'<tfoot><tr>'+cols.map((c,i)=>`<td class="${c.n?'n':''}">${i===0?'Tổng':foot[c.k]!==undefined?num(foot[c.k]):''}</td>`).join('')+'</tr></tfoot>':'';
   return`<div class="scroll"><table class="${cls}"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody>${tf}</table></div>`;
 }
@@ -117,11 +118,16 @@ const V={
   ${table([{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>r.ten},{h:'ĐVT',f:r=>r.dvt},{h:'Nhóm',f:r=>r.nhom},{h:'Chủ hàng',f:r=>r.c},{h:'Tồn đầu kỳ',n:1,k:'dau',cls:'cl-b',f:r=>r.dau},{h:'Nhập trong kỳ',n:1,k:'n',cls:'cl-g',f:r=>r.n},{h:'Xuất trong kỳ',n:1,k:'x',cls:'cl-o',f:r=>r.x},{h:'Tồn cuối kỳ',n:1,k:'cuoi',cls:'cl-p',html:r=>`<b class="${r.cuoi<10?'t-bad':r.cuoi<40?'t-soon':'t-ok'}">${num(r.cuoi)}</b>`}],rows,{foot})}`;
 },
 'nhap'(){return ledger('nhap','Phiếu nhập kho',[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||r.ten},{h:'Lô',f:r=>r.lo||''},{h:'Nhập từ',f:r=>r.tu||''},{h:'Lý do nhập',f:r=>r.lydo||''},{h:'NSX',d:1,f:r=>dmy(r.nsx)},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Số lượng',n:1,f:r=>r.sl},{h:'ĐVT',f:r=>r.dvt||IT.get(r.sku)?.dvt||''},{h:'Loại',html:r=>nhomTag(IT.get(r.sku)?.nhom||r.loai)}],r=>[r.sku,r.lo,r.tu,r.ten,r.so,r.lydo])},
-'xuat'(){return ledger('xuat','Phiếu xuất kho',[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},{h:'PO',f:r=>r.po||''},{h:'Khách hàng',f:r=>r.kh||''},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||r.ten},{h:'Lô',f:r=>r.lo||''},{h:'Số lượng',n:1,f:r=>r.sl},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Loại',html:r=>nhomTag(IT.get(r.sku)?.nhom||r.loai)},{h:'Lý do',f:r=>r.lydo||''}],r=>[r.sku,r.lo,r.kh,r.po,r.ten,r.lydo,r.so])},
+'xuat'(){return ledger('xuat','Phiếu xuất kho',[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},...(S.xuat.some(r=>r.po)?[{h:'PO',f:r=>r.po||''}]:[]),{h:'Khách hàng',f:r=>r.kh||''},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||r.ten},{h:'Lô',f:r=>r.lo||''},{h:'HSD',d:1,f:r=>dmy(r.hsd)},{h:'Số lượng',n:1,f:r=>r.sl},{h:'ĐVT',f:r=>r.dvt||IT.get(r.sku)?.dvt||''},{h:'Loại',html:r=>nhomTag(IT.get(r.sku)?.nhom||r.loai)},{h:'Lý do',f:r=>r.lydo||''}],r=>[r.sku,r.lo,r.kh,r.po,r.ten,r.lydo,r.so])},
 'huy'(){return ledger('huy','Phiếu hủy hàng',[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số BB',f:r=>r.bb??''},{h:'Mã SKU',f:r=>r.sku},{h:'Tên hàng',f:r=>IT.get(r.sku)?.ten||r.ten},{h:'Lô',f:r=>r.lo||''},{h:'Keg lẻ',f:r=>r.makl||''},{h:'Số lượng',n:1,f:r=>r.sl},{h:'ĐVT',f:r=>r.makl?'Lít':(IT.get(r.sku)?.dvt||'')},{h:'Lý do',f:r=>r.lydo||''},{h:'Người duyệt',f:r=>r.duyet||''}],r=>[r.sku,r.lo,r.lydo,r.ten,r.makl])},
 'san'(){
-  const lst=p=>arr=>(arr||[]).map(o=>`${o.sku}${o.lo?' · '+o.lo:''} × ${num(o.sl)}`).join('\n');
-  const cols=[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},{h:'Nội dung san',html:r=>`<b>${esc(sanText(r))}</b><br><small class="t-mute">Xuất: ${esc(lst()(r.vao)).replace(/\n/g,'; ')||'—'}${r.kl?.ma?` + keg lẻ ${esc(r.kl.ma)}`:''} → Nhập: ${esc(lst()(r.ra)).replace(/\n/g,'; ')}</small>${r.ghichu?`<br><small>${esc(r.ghichu)}</small>`:''}`},{h:'Lô nhập',f:r=>r.lonhap||''},{h:'Lít vào',n:1,f:r=>r.litvao},{h:'Lít TP',n:1,f:r=>r.littp},{h:'Lẻ còn (L)',n:1,html:r=>`<b>${num(r.litle)}</b>`},{h:'Hao hụt (L)',n:1,f:r=>r.hao},{h:'% hao hụt',html:r=>{const v=r.litvao?r.hao/r.litvao:0;return`<span class="${v>.05?'t-soon':''}">${(v*100).toFixed(1)}%</span>`}},{h:'Mã keg lẻ',f:r=>r.makl||''}];
+  // phiếu san dạng dễ nhìn: [keg30 ×1] + [keg lẻ 10 L] → [keg20 ×3]
+  const pk=o=>`<span class="sp">${esc(packName(o.sku)||o.sku)} <b>×${num(o.sl)}</b></span>`,bn=r=>{const s=(r.vao||[])[0]?.sku||(r.ra||[])[0]?.sku||r.kl?.sku;return s?beerName(s):''};
+  const cols=[{h:'Ngày',d:1,f:r=>dmy(r.ngay)},{h:'Số phiếu',f:r=>r.so||''},{h:'Bia',html:r=>`<b>${esc(bn(r))}</b>${r.ghichu?`<br><small class="t-mute">${esc(r.ghichu)}</small>`:''}`},
+    {h:'San từ',html:r=>`<span class="sflow">${(r.vao||[]).map(pk).join('')}${r.kl?.ma?`<span class="sp kl">keg lẻ <b>${num(r.kl.lit)} L</b></span>`:''}</span>`},
+    {h:'→ Thành',html:r=>`<span class="sflow">${(r.ra||[]).map(pk).join('')}</span>`},{h:'Lô nhập',f:r=>r.lonhap||''},
+    {h:'Lít vào → TP',n:1,html:r=>`${num(r.litvao)} → <b>${num(r.littp)}</b>`},{h:'Dư lẻ',n:1,html:r=>n0(r.litle)?`<b>${num(r.litle)} L</b>${r.makl?`<br><small class="t-mute">${esc(r.makl)}</small>`:''}`:'<span class="t-mute">—</span>'},
+    {h:'Hao hụt',n:1,html:r=>{const v=r.litvao?r.hao/r.litvao:0;return n0(r.hao)?`<span class="${v>.05?'t-bad':''}">${num(r.hao)} L · ${(v*100).toFixed(1)}%</span>`:'<span class="t-mute">0</span>'}}];
   if(S.write&&S.db)cols.push({h:'',html:r=>`<button class="del" data-del="san" data-id="${esc(r.id)}">Xóa</button>`});
   const rows=S.san.filter(r=>(F.monthAll||(r.ngay||'').startsWith(F.month))&&match(r,r.so,r.lonhap,r.makl,...(r.vao||[]).map(o=>o.sku),...(r.ra||[]).map(o=>o.sku))).sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||'')||(b.ts||0)-(a.ts||0));
   const kls=C.kl.filter(k=>F.zero||k.con!==0).sort((a,b)=>(b.ngay||'').localeCompare(a.ngay||''));
@@ -137,7 +143,7 @@ const V={
   const rows=[...IT.values()].filter(i=>(!F.nhom||i.nhom===F.nhom)&&(!F.chu||chu(i.sku)===F.chu)&&match(i,i.sku,i.ten));
   return`<div class="bar"><h2>Danh mục mã hàng</h2>${search()}<select id="nhom">${opts([...new Set([...IT.values()].map(i=>i.nhom).filter(Boolean))].sort(),F.nhom,'Tất cả nhóm')}</select><select id="chu">${opts(CHU,F.chu,'Tất cả chủ hàng')}</select><button data-new="mahang">+ Mã hàng mới</button></div>
   <p class="note">${num(IT.size)} mã. Hạn dùng (tháng) được dùng để tự tính HSD khi nhập kho.</p>
-  ${table([{h:'Mã SKU',f:r=>r.sku},{h:'Tên sản phẩm',f:r=>r.ten},{h:'Nhóm',f:r=>r.nhom},{h:'Quy cách',f:r=>r.quycach||''},{h:'ĐVT',f:r=>r.dvt},{h:'Hạn dùng (tháng)',n:1,f:r=>r.shelf},{h:'Chủ hàng',f:r=>chu(r.sku)},
+  ${table([{h:'Mã SKU',f:r=>r.sku},{h:'Tên sản phẩm',f:r=>r.ten},{h:'Nhóm',html:r=>nhomTag(r.nhom)},{h:'Quy cách',f:r=>r.quycach||''},{h:'ĐVT',f:r=>r.dvt},{h:'HSD',html:r=>r.shelf?`${num(r.shelf)} tháng`:'<span class="t-mute">—</span>'},{h:'Chủ hàng',html:r=>{const c=chu(r.sku);return c==='EW'?'EW':`<span class="tag t-mute">${esc(c)}</span>`}},
     ...(S.write&&S.db?[{h:'',html:r=>{const m=own.get(r.sku),used=C.sk.has(r.sku);return`<div class="act"><button data-new="suamh" data-id="${esc(r.sku)}">Sửa</button>${m?(ids.has(r.sku)?`<button class="del" data-del="mahang" data-id="${esc(m.id)}" title="Quay về thông tin gốc từ Excel">Bỏ sửa</button>`:used?'':`<button class="del" data-del="mahang" data-id="${esc(m.id)}">Xóa</button>`):''}</div>`}}]:[])],rows)}`;
 }};
 function ledger(col,title,cols,keys){
@@ -145,7 +151,7 @@ function ledger(col,title,cols,keys){
   const tot=rows.length;
   if(S.write&&S.db)cols=[...cols,{h:'',html:r=>rowAct(col,r)}];
   return`<div class="bar"><h2>${esc(title)}</h2>${search()}<input type="month" id="month" value="${esc(F.month)}" ${F.monthAll?'disabled':''}><label class="note" style="margin:0"><input type="checkbox" id="mall" ${F.monthAll?'checked':''} style="min-height:auto"> Tất cả các tháng</label><button class="pri" data-new="${col}">+ Thêm</button></div>
-  <p class="note">${num(tot)} dòng · tổng số lượng ${num(rows.reduce((s,r)=>s+(+r.sl||0),0))}${S.write&&S.db&&(col==='nhap'||col==='xuat')?' · Nút: <b class="k1">Sửa</b> 1 dòng · <b class="t-bad">Xóa</b> 1 dòng · <b class="t-soon">Hủy phiếu</b> = xóa cả phiếu'+(col==='nhap'?' · <b class="t-ok">PDF</b> phiếu chiết':''):''}</p>${table(cols,rows)}`;
+  <p class="note">${num(tot)} dòng · tổng số lượng ${num(rows.reduce((s,r)=>s+(+r.sl||0),0))}${S.write&&S.db&&(col==='nhap'||col==='xuat')?' · Nút: <b class="k1">Sửa</b> / <b class="t-bad">Xóa</b> từng dòng':''}</p>${table(cols,rows)}`;
 }
 
 let view='tong-quan';

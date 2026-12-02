@@ -156,6 +156,14 @@ frm.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){ad
   if(e.target.id==='pasteBtn')doPaste()});
 frm.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON')return;e.preventDefault();
   const row=e.target.closest('.ln');if(row&&e.target.name==='sl'&&row===row.parentElement.lastElementChild){const k=[...row.classList].find(c=>LN[c]);addLine(k,true)}});
+// xuất 1 bộ NVL với ghi chú "Nấu bia X 4500L" → tự lưu công thức "X - 01" nếu bia X chưa có công thức
+async function autoCT(fd,ls){try{if(!ls.length||ls.some(l=>isBia(l.sku)))return;const t=`${fd.lydo||''} ${fd.ghichu||''}`,m=t.match(/n[aấâ]u\s+(?:bia\s+|mẻ\s+)*(.+)/i);if(!m)return;
+  const bia=m[1].replace(/\b\d[\d.,]*\s*(l|lít|lit)\b.*$/i,'').replace(/[\s\-–·,:;.]+$/,'').trim();if(!bia)return;
+  const k=flN(bia);if(S.congthuc.some(c=>flN(c.ten)===k||flN(c.ten).startsWith(k+' -')||flN(c.bia)===k))return;
+  const lm=t.match(/(\d[\d.,]*)\s*(l|lít|lit)\b/i),lit=lm?+lm[1].replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'):0;
+  const nv=new Map();for(const l of ls)nv.set(l.sku,r3((nv.get(l.sku)||0)+l.sl));
+  const ten=`${bia} - 01`;await S.db.collection('congthuc').add({ten,bia,batch:lit||1000,ngaylm:14,nvl:[...nv].map(([sku,sl])=>({sku,sl})),ghichu:`Tự tạo từ phiếu xuất ${fd.so||''} ngày ${dmy(fd.ngay)}${lit?'':' · chưa ghi số lít, tạm tính mẻ 1.000 L'}`,ts:Date.now()});
+  setTimeout(()=>msg(`Đã tự lưu công thức mới “${ten}” từ phiếu xuất NVL (xem ở mục Công thức).`),400)}catch(e){}}
 async function saveMany(col,recs){const b=$('#save');let i=0,bad=null;
   for(let k=0;k<recs.length&&!bad;k+=10){b.textContent=`Đang lưu ${Math.min(k+10,recs.length)}/${recs.length}…`;
     for(const r of await Promise.allSettled(recs.slice(k,k+10).map(r=>S.db.collection(col).add(r))))if(r.status==='fulfilled')i++;else bad=bad||r.reason}
@@ -175,7 +183,7 @@ frm.addEventListener('submit',async e=>{e.preventDefault();const fd=Object.fromE
       save.disabled=true;await saveMany('nhap',ls.map((l,i)=>({ngay:fd.ngay,so:fd.so,tu:fd.tu,lydo:fd.lydo||'',ghichu:fd.ghichu,sku:l.sku,lo:l.lo||null,nsx:l.nsx||null,hsd:l.hsd||null,sl:l.sl,chuhang:chu(l.sku),...base(l.sku),ts:ts+i})))}
     else if(mode==='xuat'){if(!fd.kh)throw'Điền khách hàng / nơi nhận.';const ls=lines('xuat');if(!ls.length)throw'Thêm ít nhất 1 dòng hàng.';
       const out=allocOut(ls);
-      save.disabled=true;await saveMany('xuat',out.map((o,i)=>({ngay:fd.ngay,so:fd.so,kh:fd.kh,po:fd.po,lydo:fd.lydo,sku:o.l.sku,lo:o.lo,nsx:o.nsx,hsd:o.hsd,sl:o.sl,...base(o.l.sku),ts:ts+i})))}
+      save.disabled=true;await saveMany('xuat',out.map((o,i)=>({ngay:fd.ngay,so:fd.so,kh:fd.kh,po:fd.po,lydo:fd.lydo,sku:o.l.sku,lo:o.lo,nsx:o.nsx,hsd:o.hsd,sl:o.sl,...base(o.l.sku),ts:ts+i})));autoCT(fd,ls)}
     else if(mode==='san'){const c=sanCalc();let er=false;const used=new Map();
       if(!c.vao.length&&!c.klLit)throw'Thêm bia đem san (mục 1).';if(!c.ra.length)throw'Thêm bia nhập sau san (mục 2).';
       for(const l of c.vao){if(!IT.get(l.sku)){er=bad(l,'Mã chưa có trong danh mục');continue}if(!(l.sl>=0)){er=bad(l,'Số keg không được âm');continue}if(!litre(l.sku)){er=bad(l,'Chưa rõ dung tích: thêm Quy cách (vd 20L) cho mã này');continue}

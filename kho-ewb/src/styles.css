@@ -423,3 +423,15 @@ dialog{border:2px solid var(--navy)!important}
  body:is([data-v=ton-bia],[data-v=ton-nvl]) .bar>span button{flex:1;min-height:38px!important;font-size:13px!important;padding:0 8px!important}
  body:is([data-v=ton-bia],[data-v=ton-nvl]) .bar input[type=search]{width:100%}
 }
+/* bảng gọn: cột ngắn 1 dòng, cột chữ dài cắt bớt (rê chuột xem đủ) */
+td.nw{white-space:nowrap}td.lg{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.nm{min-width:12em}
+/* việc cần làm: cột thẳng hàng */
+.todo li a{grid-template-columns:minmax(0,1fr) 240px 120px!important}.todo li em{justify-self:end}
+@media(max-width:600px){.todo li a{grid-template-columns:minmax(0,1fr) auto!important}}
+/* tank: chữ % dễ đọc ở mọi mức */
+.vb i{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);display:block;padding:1px 6px;border-radius:99px;background:#ffffffd9;color:var(--navy)!important;text-shadow:none!important;font-size:10.5px}
+.vs.empty .vb i{background:none;color:var(--mute)!important}
+/* phiếu san */
+.sflow{display:flex;flex-wrap:wrap;gap:4px}.sp{display:inline-flex;gap:3px;align-items:baseline;padding:2px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-size:12px;white-space:nowrap}.sp.kl{background:var(--peach);color:var(--navy)}
+:root[data-theme=dark] .vn{background:var(--lime);color:var(--navy)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vn{background:var(--lime);color:var(--navy)}}
