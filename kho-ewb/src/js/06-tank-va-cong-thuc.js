@@ -46,9 +46,10 @@ V['bon']=()=>{
   const w=S.write&&S.db;
   let h=`<div class="bar"><h2>Tank chứa bia</h2>${w?`<button class="pri" data-new="nau">+ Phiếu nấu (nạp bồn)</button><button class="pri" data-new="chiet">+ Phiếu chiết</button><button data-new="hao">Hao hụt / điều chỉnh</button><button data-new="kegle">+ Tạo keg lẻ</button><button data-new="bon">+ Thêm bồn</button>`:''}</div>`;
   if(!bs.length)return h+`<div class="empty">Chưa có bồn nào. Bấm “+ Thêm bồn”, gõ tên ví dụ <b>F1-F8</b> và dung tích để tạo nhanh nhiều bồn.</div>`+archTable();
+  h+=bonCard();
   h+=`<p class="note">${num(bs.length)} bồn · ${dang} bồn đang chứa · tổng <b>${num(r3(tot))} L</b> bia trong bồn. Vạch chia mỗi 500 L, số ghi ở các mốc 1.500 – 3.000 – 4.500 – 6.000 L; đường gạch “nạp” là mực lúc nạp mẻ.</p><div class="tanks">`;
   for(const b of bs){const me=b.me,evs=[...b.ev].reverse();
-    h+=`<div class="tank"><div>${gauge(b)}</div><div>
+    h+=`<div class="tank" id="tk-${esc(b.ten)}"><div>${gauge(b)}</div><div>
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;align-items:baseline"><h3>${esc(b.ten)}</h3>${tag(b.st)}</div>
       <div class="big">${num(r3(b.level))} <small style="font-size:16px">/ ${num(b.dungtich)} L</small></div>
       <div class="meter"><i style="width:${Math.min(100,b.pct*100).toFixed(1)}%"></i></div>${tankMile(b)}

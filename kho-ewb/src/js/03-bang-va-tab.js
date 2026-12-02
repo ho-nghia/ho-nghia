@@ -30,8 +30,19 @@ const search=()=>`<input type="search" id="q" placeholder="Tìm mã, tên, lô�
 const nhoms=bia=>[...new Set([...IT.values()].map(i=>i.nhom).filter(n=>n&&BIA.has(n)===bia))].sort();
 
 // thẻ tóm tắt tank ở Tổng quan
-function bonCard(){if(!C.bon.length)return'';const bs=C.bon.filter(b=>b.level>0.5);
-  return `<div class="card" style="margin-top:28px"><h3>Bồn chứa · ${num(r3(bs.reduce((s,b)=>s+b.level,0)))} L trong ${bs.length}/${C.bon.length} bồn</h3>${C.bon.map(b=>`<div class="hb" style="grid-template-columns:4em minmax(0,1fr) 12em"><span><a href="#bon">${esc(b.ten)}</a></span><i style="width:${Math.min(100,b.pct*100).toFixed(1)}%;background:#d99a07"></i><span style="text-align:right">${num(r3(b.level))} L · ${esc(b.me?.bia||b.st[0])}</span></div>`).join('')}</div>`}
+// tank trực quan: hình bồn có mức bia, màu theo loại bia, tên bia + trạng thái
+const VCOL=[[/stout|porter|dark|đen/i,'#6d4c41'],[/rose|rosé|berr|dâu|pomelo|bưởi|ổi|hibiscus/i,'#f48fb1'],[/cider|táo|apple/i,'#9ccc65'],[/ipa|hazy|amber|red/i,'#f6a03c'],[/wit|wheat|blanc|lúa mì/i,'#f3e27a'],[/pils|lager|pale|summer|golden|blonde/i,'#ecc94b'],[/sour|gose|passion|chanh|lime/i,'#7fd3c4']];
+const VPAL=['#9cc9e6','#b39ddb','#ff8a65','#c5d86d','#67c7c0','#e57373'];
+function vColor(bia){bia=String(bia||'');for(const[r,c]of VCOL)if(r.test(bia))return c;let h=0;for(const ch of flN(bia))h=(h*31+ch.charCodeAt(0))>>>0;return VPAL[h%VPAL.length]}
+function vTag(b){if(b.level<=0.5)return['',''];for(const[f,l]of MOC.slice(1)){const d=days(b[f]);if(d!==null&&d>=0&&d<=2)return[`${l.toLowerCase()} ${d===0?'hôm nay':d===1?'mai':'2 ngày'}`,'soon']}
+  const me=b.me,dl=me?.ngaysan?days(me.ngaysan):null;if(dl!==null&&dl>0)return[`lên men · ${dl} ngày`,'info'];if(me?.chiet>0)return['đang chiết','ok'];return['sẵn sàng chiết','ok']}
+function vessel(b){const e=b.level<=0.5,bia=b.me?.bia||b.bia||'',c=vColor(bia),[t,tc]=vTag(b),p=Math.min(100,Math.max(e?0:6,b.pct*100));
+  return`<a class="vs${e?' empty':''}" href="#bon" data-vt="${esc(b.ten)}" title="${esc(`Tank ${b.ten}${bia?' · '+bia:''} · ${num(r3(b.level))}/${num(n0(b.dungtich))} L · ${b.st[0]}`)}">
+    <span class="vt ${tc}">${esc(t)}</span><span class="vb">${e?'<i>Trống</i>':`<b style="height:${p.toFixed(0)}%;background:${c}"></b><i>${Math.round(b.pct*100)}%</i>`}</span>
+    <span class="vn">${esc(b.ten)}</span><span class="vbia">${esc(e?'Sẵn sàng nạp':bia||'Chưa ghi tên bia')}</span><small>${e?'':num(r3(b.level))+' L'}</small></a>`}
+function bonCard(){if(!C.bon.length)return'';const bs=C.bon.filter(b=>b.level>0.5),al=(C.todo||[]).filter(t=>t.cap===1&&(t.muc==='Bồn'||t.muc==='Tank'));
+  return`<div class="card vcard" style="margin-top:28px"><div class="ch"><h3>Tank · ${num(r3(bs.reduce((s,b)=>s+b.level,0)))} L bia trong ${bs.length}/${C.bon.length} tank</h3><a class="vpill" href="#bon">${C.bon.length-bs.length} tank trống</a></div>
+    <div class="vgrid">${C.bon.map(vessel).join('')}</div>${al.map(t=>`<a class="valert" href="#bon">${esc(t.viec)}</a>`).join('')}</div>`}
 
 // bảng keg lẻ tạo tay / từ phiếu chiết (tab San bia)
 function kegleTable(){const w=S.write&&S.db;
@@ -147,6 +158,8 @@ function render(){
 }
 function go(){const h=location.hash.slice(1);view=V[h]?h:'tong-quan';F.nhom='';F.st='';render();const t=$('#tabs'),a=t.querySelector('[aria-selected=true]');if(a&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-t.offsetLeft-t.clientWidth/2+a.offsetWidth/2}
 addEventListener('hashchange',go);
+// bấm hình tank → mở trang Tank và cuộn tới đúng tank đó
+document.addEventListener('click',e=>{const a=e.target.closest('[data-vt]');if(!a)return;e.preventDefault();const go2=()=>document.getElementById('tk-'+a.dataset.vt)?.scrollIntoView({behavior:'smooth',block:'start'});if(location.hash!=='#bon'){location.hash='bon';setTimeout(go2,80)}else go2()});
 // bảng trên điện thoại hiện dạng thẻ: mỗi ô cần nhãn cột (data-l)
 new MutationObserver(()=>{for(const c of $('#view').querySelectorAll('.stack tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe($('#view'),{childList:true});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
