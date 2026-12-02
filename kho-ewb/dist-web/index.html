@@ -634,7 +634,7 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-de
 // ---------- forms ----------
 const dlg=$('#dlg'),frm=$('#frm');let mode='';
 const skuList=()=>`<datalist id="skus">${[...IT.values()].map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)}</option>`).join('')}</datalist>`;
-const kegList=()=>`<datalist id="kegskus">${[...IT.values()].filter(i=>isKeg(i.sku)&&tonSku(i.sku)>0).map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)} · còn ${num(tonSku(i.sku))}</option>`).join('')}</datalist>`;
+const kegList=()=>`<datalist id="kegskus">${[...IT.values()].filter(i=>isKeg(i.sku)&&isEWc(i.sku)||isKeg(i.sku)&&tonSku(i.sku)>0).sort((a,b)=>tonSku(b.sku)-tonSku(a.sku)).map(i=>`<option value="${esc(i.sku)}">${esc(i.ten)} · còn ${num(tonSku(i.sku))}</option>`).join('')}</datalist>`;
 const tonSku=sku=>C.sk.get(sku)?.t||0;
 function sanSrcKey(){const v=lines('vao').find(l=>IT.get(l.sku)),K=frm.elements.klma?.value?C.kl.find(k=>k.ma===frm.elements.klma.value):null;const sku=v?.sku||K?.sku;return sku?{sku,k:bkey(IT.get(sku)?.ten)}:null}
 function sanFilter(){const dl=$('#raskus'),h=$('#raHint');if(!dl)return;const s=sanSrcKey();
@@ -799,12 +799,14 @@ frm.addEventListener('submit',async e=>{e.preventDefault();const fd=Object.fromE
       save.disabled=true;await saveMany('xuat',out.map((o,i)=>({ngay:fd.ngay,so:fd.so,kh:fd.kh,po:fd.po,lydo:fd.lydo,sku:o.l.sku,lo:o.lo,nsx:o.nsx,hsd:o.hsd,sl:o.sl,...base(o.l.sku),ts:ts+i})))}
     else if(mode==='san'){const c=sanCalc();let er=false;const used=new Map();
       if(!c.vao.length&&!c.klLit)throw'Thêm bia đem san (mục 1).';if(!c.ra.length)throw'Thêm bia nhập sau san (mục 2).';
-      for(const l of c.vao){if(!IT.get(l.sku)){er=bad(l,'Mã chưa có trong danh mục');continue}if(!(l.sl>0)){er=bad(l,'Số keg phải > 0');continue}if(!litre(l.sku)){er=bad(l,'Chưa rõ dung tích: thêm Quy cách (vd 20L) cho mã này');continue}
+      for(const l of c.vao){if(!IT.get(l.sku)){er=bad(l,'Mã chưa có trong danh mục');continue}if(!(l.sl>=0)){er=bad(l,'Số keg không được âm');continue}if(!litre(l.sku)){er=bad(l,'Chưa rõ dung tích: thêm Quy cách (vd 20L) cho mã này');continue}
+        if(l.sl===0)continue; // cho phép 0 keg: chỉ dùng để chọn loại bia, lấy bia từ keg lẻ
         if(isBia(l.sku)&&!l.lo){er=bad(l,'Chọn lô');continue}const k=l.sku+'|'+l.lo,L=C.lots.find(x=>x.sku===l.sku&&x.lo===l.lo),a=(L?L.t:(C.sk.get(l.sku)?.t||0))-(used.get(k)||0);
         if(l.sl>a+1e-9){er=bad(l,`Vượt tồn: lô ${l.lo} chỉ còn ${num(a)}`);continue}used.set(k,(used.get(k)||0)+l.sl)}
       for(const l of c.ra){if(!IT.get(l.sku))er=bad(l,'Mã chưa có trong danh mục');else if(!(l.sl>0))er=bad(l,'Số lượng phải > 0');else if(!litre(l.sku))er=bad(l,'Chưa rõ dung tích: thêm Quy cách (vd 20L) cho mã này')}
       {const s=sanSrcKey();if(s)for(const l of [...c.vao,...c.ra])if(IT.get(l.sku)&&bkey(IT.get(l.sku).ten)!==s.k)er=bad(l,`Khác loại bia với ${s.sku}, không san chung được`)}
       if(er)throw'Có dòng bị lỗi (chữ đỏ dưới dòng).';
+      if(!(c.litvao>0))throw'Chưa có bia đầu vào: nhập số keg > 0 hoặc chọn keg lẻ dùng thêm.';
       let kl=null;if(fd.klma){const K=C.kl.find(k=>k.ma===fd.klma);if(!(c.klLit>0))throw'Nhập số lít lẻ dùng.';if(c.klLit>K.con+1e-9)throw`Keg lẻ ${K.ma} chỉ còn ${num(K.con)} L.`;kl={ma:K.ma,lit:c.klLit}}
       if(c.hao<-1e-6)throw`Lít thành phẩm + lít lẻ còn (${num(r3(c.littp+c.litle))}) lớn hơn lít đầu vào (${num(c.litvao)}).`;
       const K=kl?C.kl.find(k=>k.ma===kl.ma):null,src=c.vao[0]?C.lots.find(x=>x.sku===c.vao[0].sku&&x.lo===c.vao[0].lo):(K?C.lots.find(x=>x.sku===K.sku&&x.lo===K.lo):null);
