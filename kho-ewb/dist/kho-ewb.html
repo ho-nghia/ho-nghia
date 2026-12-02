@@ -318,11 +318,31 @@ header #ewbUserBar{color:#cbd5e1}
  .dact button{flex:1;min-height:52px!important;border-radius:14px!important;font-size:16px!important}
  dialog input,dialog select{min-height:46px!important;font-size:16px!important}
  #frm[data-kind]:not([data-kind='']) .flbar{display:none}
- dialog .ln.xuat{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px}dialog .ln.xuat [name=sl]{grid-column:span 2}dialog .ln .rm{min-height:46px!important;padding:0!important}
+ /* phiếu nhập/xuất gọn */
+ dialog h2{font-size:17px!important;padding:12px 14px!important}
+ dialog input,dialog select{min-height:42px!important;font-size:15px!important}
+ .minfo{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
+ .minfo summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:13.5px;font-weight:600}.minfo summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .minfo summary::-webkit-details-marker{display:none}.minfo summary em{font-style:normal;font-size:12px;font-weight:500;color:var(--acc);white-space:nowrap}
+ .minfo[open] summary em{visibility:hidden}.minfo .f{padding:0 12px 12px}
+ dialog .f label{font-size:12px}
+ dialog .f>label:has([name=kh]),dialog .f>label:has([name=tu]){margin-bottom:-2px}
+ .mchips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -14px!important;padding:0 14px 2px}.mchips button{flex:none;min-height:34px!important}
+ dialog .sec{margin:12px 0 4px;font-size:14px!important}
+ dialog .colh,dialog .hint,dialog details.paste{display:none!important}
+ dialog .lines{gap:6px}
+ dialog .ln.nhap,dialog .ln.xuat,dialog .ln.vao{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;grid-template-areas:"sku sku rm" "lo st st" "nsx hsd hsd" "info info info";gap:6px;padding:8px!important}
+ dialog .ln.xuat,dialog .ln.vao{grid-template-areas:"sku sku rm" "lo st st" "info info info"}
+ dialog .ln [name=sku]{grid-area:sku}dialog .ln [name=lo]{grid-area:lo}dialog .ln [name=nsx]{grid-area:nsx}dialog .ln [name=hsd]{grid-area:hsd}dialog .ln .step{grid-area:st}dialog .ln .rm{grid-area:rm}dialog .ln small{grid-area:info;font-size:12px;min-height:0}
+ dialog .ln .rm{min-height:42px!important;width:34px;padding:0!important;border:0!important;background:none!important;font-size:20px!important;color:var(--mute)}
+ .step{display:flex!important;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+ .step input{border:0!important;border-radius:0!important;text-align:center;font-weight:700;font-size:17px!important;flex:1;min-width:0}
+ .step button{display:block!important;flex:none;width:42px;min-height:42px!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--paper)!important;font-size:20px!important;font-weight:700!important;color:var(--acc)}
+ .madd{width:100%;min-height:44px!important;border:1px dashed var(--line)!important;border-radius:12px!important;background:none!important;color:var(--acc);font-weight:600!important;margin-top:2px}
  dialog .f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px}dialog .f>label:has([name=kh]),dialog .f>label:has([name=tu]),dialog .f>.w,dialog .f>label:has(select[name=loainhap]){grid-column:1/-1}
  .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 4px}.mchips button{min-height:36px!important;border-radius:99px!important;padding:0 14px!important;font-weight:600!important}.mchips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 }
-@media(min-width:761px){.mchips{display:none}}
+@media(min-width:761px){.mchips{display:none}.step{display:contents}.step button{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1897,6 +1917,26 @@ $('#mmenu').addEventListener('click',()=>{let h='<h3>Tất cả chức năng</h3
   if($('#ewbOut'))h+='<button type="button" data-mclick="ewbOut">Đăng xuất</button>';
   mOpen(h+'</div>')});
 new MutationObserver(()=>{const v=document.body.dataset.v;document.querySelectorAll('#mnav [data-nv]').forEach(b=>b.classList.toggle('on',b.dataset.nv===v||(b.dataset.nv==='xuat'&&['nhap','san','huy'].includes(v))||(b.dataset.nv==='ton-bia'&&['ton-lo','ton-nvl','nxt'].includes(v))))}).observe(document.body,{attributes:true,attributeFilter:['data-v']});
+// ---------- phiếu gọn trên điện thoại ----------
+const isPhone=()=>matchMedia('(max-width:760px)').matches;
+// nút − / + cho ô số lượng (trên máy tính bị ẩn bằng CSS)
+function stepify(root){for(const i of root.querySelectorAll('.ln input[name=sl]'))if(!i.parentNode.classList.contains('step')){const s=document.createElement('span');s.className='step';i.before(s);
+  s.innerHTML='<button type="button" class="sdn" tabindex="-1" aria-label="Bớt 1">−</button>';s.append(i);s.insertAdjacentHTML('beforeend','<button type="button" class="sup" tabindex="-1" aria-label="Thêm 1">+</button>');i.setAttribute('inputmode','decimal')}}
+new MutationObserver(()=>{if(dlg.open)stepify(frm)}).observe(frm,{childList:true,subtree:true});
+frm.addEventListener('click',e=>{const b=e.target.closest('.sdn,.sup');if(!b)return;const i=b.parentNode.querySelector('input');i.value=Math.max(0,(+i.value||0)+(b.classList.contains('sup')?1:-1))||'';i.dispatchEvent(new Event('input',{bubbles:true}))});
+// đếm số dòng trên nút lưu
+frm.addEventListener('input',()=>{if(!isPhone()||!['nhap','xuat'].includes(mode))return;const n=[...frm.querySelectorAll('.lines .ln')].filter(r=>val(r,'sku')).length,s=$('#save');if(s&&!s.disabled)s.textContent=n?`Lưu phiếu · ${n} dòng`:'Lưu phiếu'});
+// gom ngày, số phiếu, PO, ghi chú… vào 1 dòng "Thông tin phiếu" thu gọn
+function mCompact(){if(!isPhone()||!['nhap','xuat'].includes(mode))return;const f=frm.querySelector('.f');if(!f||frm.querySelector('.minfo'))return;
+  const keep=new Set(['kh','tu']),labs=[...f.children].filter(el=>el.tagName==='LABEL'&&!keep.has(el.querySelector('input,select')?.name));
+  const d=document.createElement('details');d.className='minfo';d.innerHTML='<summary></summary><div class="f"></div>';f.before(d);d.querySelector('.f').append(...labs);
+  const sum=()=>{const e=frm.elements,p=[dmy(e.ngay?.value),e.so?.value];if(e.chuhang&&e.chuhang.value!=='EW')p.push(e.chuhang.value);if(e.loainhap&&e.loainhap.value!=='tp'&&e.loainhap.closest('label').style.display!=='none')p.push(e.loainhap.selectedOptions[0].text.split('(')[0].trim());
+    d.querySelector('summary').innerHTML=`<span>${esc(p.filter(Boolean).join(' · '))}</span><em>Sửa ▾</em>`};sum();d.addEventListener('input',sum);d.addEventListener('change',sum);
+  // chỉ giữ 1 dòng trống
+  for(const box of frm.querySelectorAll('.lines')){const em=[...box.children].filter(r=>!val(r,'sku'));em.slice(em.length===box.children.length?1:0).forEach(r=>r.remove())}
+  const add=frm.querySelector('.sec [data-add]');if(add){add.textContent='+ Thêm mặt hàng';const box=frm.querySelector('.lines');box.after(add);add.classList.add('madd')}
+  stepify(frm)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b&&!b.closest('dialog')&&dlg.open)mCompact()});
 // ---------- data ----------
 catalog();compute();go();
 (async()=>{

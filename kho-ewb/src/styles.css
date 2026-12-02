@@ -309,8 +309,28 @@ header #ewbUserBar{color:#cbd5e1}
  .dact button{flex:1;min-height:52px!important;border-radius:14px!important;font-size:16px!important}
  dialog input,dialog select{min-height:46px!important;font-size:16px!important}
  #frm[data-kind]:not([data-kind='']) .flbar{display:none}
- dialog .ln.xuat{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px}dialog .ln.xuat [name=sl]{grid-column:span 2}dialog .ln .rm{min-height:46px!important;padding:0!important}
+ /* phiếu nhập/xuất gọn */
+ dialog h2{font-size:17px!important;padding:12px 14px!important}
+ dialog input,dialog select{min-height:42px!important;font-size:15px!important}
+ .minfo{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
+ .minfo summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:13.5px;font-weight:600}.minfo summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .minfo summary::-webkit-details-marker{display:none}.minfo summary em{font-style:normal;font-size:12px;font-weight:500;color:var(--acc);white-space:nowrap}
+ .minfo[open] summary em{visibility:hidden}.minfo .f{padding:0 12px 12px}
+ dialog .f label{font-size:12px}
+ dialog .f>label:has([name=kh]),dialog .f>label:has([name=tu]){margin-bottom:-2px}
+ .mchips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -14px!important;padding:0 14px 2px}.mchips button{flex:none;min-height:34px!important}
+ dialog .sec{margin:12px 0 4px;font-size:14px!important}
+ dialog .colh,dialog .hint,dialog details.paste{display:none!important}
+ dialog .lines{gap:6px}
+ dialog .ln.nhap,dialog .ln.xuat,dialog .ln.vao{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;grid-template-areas:"sku sku rm" "lo st st" "nsx hsd hsd" "info info info";gap:6px;padding:8px!important}
+ dialog .ln.xuat,dialog .ln.vao{grid-template-areas:"sku sku rm" "lo st st" "info info info"}
+ dialog .ln [name=sku]{grid-area:sku}dialog .ln [name=lo]{grid-area:lo}dialog .ln [name=nsx]{grid-area:nsx}dialog .ln [name=hsd]{grid-area:hsd}dialog .ln .step{grid-area:st}dialog .ln .rm{grid-area:rm}dialog .ln small{grid-area:info;font-size:12px;min-height:0}
+ dialog .ln .rm{min-height:42px!important;width:34px;padding:0!important;border:0!important;background:none!important;font-size:20px!important;color:var(--mute)}
+ .step{display:flex!important;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+ .step input{border:0!important;border-radius:0!important;text-align:center;font-weight:700;font-size:17px!important;flex:1;min-width:0}
+ .step button{display:block!important;flex:none;width:42px;min-height:42px!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--paper)!important;font-size:20px!important;font-weight:700!important;color:var(--acc)}
+ .madd{width:100%;min-height:44px!important;border:1px dashed var(--line)!important;border-radius:12px!important;background:none!important;color:var(--acc);font-weight:600!important;margin-top:2px}
  dialog .f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px}dialog .f>label:has([name=kh]),dialog .f>label:has([name=tu]),dialog .f>.w,dialog .f>label:has(select[name=loainhap]){grid-column:1/-1}
  .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 4px}.mchips button{min-height:36px!important;border-radius:99px!important;padding:0 14px!important;font-weight:600!important}.mchips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 }
-@media(min-width:761px){.mchips{display:none}}
+@media(min-width:761px){.mchips{display:none}.step{display:contents}.step button{display:none}}
