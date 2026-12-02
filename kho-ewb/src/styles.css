@@ -324,6 +324,11 @@ header #ewbUserBar{color:#cbd5e1}
  dialog .lines{gap:6px}
  dialog .ln.nhap,dialog .ln.xuat,dialog .ln.vao{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;grid-template-areas:"sku sku rm" "lo st st" "nsx hsd hsd" "info info info";gap:6px;padding:8px!important}
  dialog .ln.xuat,dialog .ln.vao{grid-template-areas:"sku sku rm" "lo st st" "info info info"}
+ dialog .ln.nhap{grid-template-areas:"sku sku rm" "nsx st st" "info info info"}
+ dialog .ln.nhap [name=lo],dialog .ln.nhap [name=hsd]{display:none}
+ dialog .ln.nhap.man{grid-template-areas:"sku sku rm" "nsx st st" "lo hsd hsd" "info info info"}dialog .ln.nhap.man [name=lo],dialog .ln.nhap.man [name=hsd]{display:block}
+ dialog .ln .dwrap{grid-area:nsx}
+ .lohsd u{color:var(--acc);text-decoration:none;font-weight:600;margin-left:4px}
  dialog .ln [name=sku]{grid-area:sku}dialog .ln [name=lo]{grid-area:lo}dialog .ln [name=nsx]{grid-area:nsx}dialog .ln [name=hsd]{grid-area:hsd}dialog .ln .step{grid-area:st}dialog .ln .rm{grid-area:rm}dialog .ln small{grid-area:info;font-size:12px;min-height:0}
  dialog .ln .rm{min-height:42px!important;width:34px;padding:0!important;border:0!important;background:none!important;font-size:20px!important;color:var(--mute)}
  .step{display:flex!important;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
@@ -334,3 +339,14 @@ header #ewbUserBar{color:#cbd5e1}
  .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 4px}.mchips button{min-height:36px!important;border-radius:99px!important;padding:0 14px!important;font-weight:600!important}.mchips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 }
 @media(min-width:761px){.mchips{display:none}.step{display:contents}.step button{display:none}}
+
+/* ô chọn mã hàng (mọi màn hình) */
+.ln{position:relative}
+.pick{position:absolute;left:8px;right:8px;z-index:1;max-height:min(44vh,340px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0f172a2e;padding:4px}
+.pick button{display:grid;width:100%;text-align:left;border:0!important;background:none;border-radius:8px!important;padding:7px 10px!important;min-height:44px!important;font-weight:400!important;color:var(--ink)}
+.pick button.on,.pick button:hover{background:var(--acc-soft)!important}
+.pick b{font-size:14px;font-weight:600}.pick small{font-size:12px;color:var(--mute);grid-column:auto!important}
+.pick p{margin:0;padding:12px;color:var(--mute);font-size:13px}
+.dwrap{display:contents}.dwrap em{display:none}
+@media(max-width:760px){.dwrap{display:block;position:relative}.dwrap em{display:block;position:absolute;left:11px;top:3px;font-style:normal;font-size:10.5px;color:var(--mute);pointer-events:none;z-index:1}.dwrap input{width:100%;padding-top:13px!important}}
+#frm.picking .dact{margin-top:46vh}@media(max-width:760px){dialog .ln input[name=sku]{scroll-margin-top:70px}}

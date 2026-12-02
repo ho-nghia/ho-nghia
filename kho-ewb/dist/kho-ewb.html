@@ -333,6 +333,11 @@ header #ewbUserBar{color:#cbd5e1}
  dialog .lines{gap:6px}
  dialog .ln.nhap,dialog .ln.xuat,dialog .ln.vao{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;grid-template-areas:"sku sku rm" "lo st st" "nsx hsd hsd" "info info info";gap:6px;padding:8px!important}
  dialog .ln.xuat,dialog .ln.vao{grid-template-areas:"sku sku rm" "lo st st" "info info info"}
+ dialog .ln.nhap{grid-template-areas:"sku sku rm" "nsx st st" "info info info"}
+ dialog .ln.nhap [name=lo],dialog .ln.nhap [name=hsd]{display:none}
+ dialog .ln.nhap.man{grid-template-areas:"sku sku rm" "nsx st st" "lo hsd hsd" "info info info"}dialog .ln.nhap.man [name=lo],dialog .ln.nhap.man [name=hsd]{display:block}
+ dialog .ln .dwrap{grid-area:nsx}
+ .lohsd u{color:var(--acc);text-decoration:none;font-weight:600;margin-left:4px}
  dialog .ln [name=sku]{grid-area:sku}dialog .ln [name=lo]{grid-area:lo}dialog .ln [name=nsx]{grid-area:nsx}dialog .ln [name=hsd]{grid-area:hsd}dialog .ln .step{grid-area:st}dialog .ln .rm{grid-area:rm}dialog .ln small{grid-area:info;font-size:12px;min-height:0}
  dialog .ln .rm{min-height:42px!important;width:34px;padding:0!important;border:0!important;background:none!important;font-size:20px!important;color:var(--mute)}
  .step{display:flex!important;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
@@ -343,6 +348,17 @@ header #ewbUserBar{color:#cbd5e1}
  .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 4px}.mchips button{min-height:36px!important;border-radius:99px!important;padding:0 14px!important;font-weight:600!important}.mchips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 }
 @media(min-width:761px){.mchips{display:none}.step{display:contents}.step button{display:none}}
+
+/* ô chọn mã hàng (mọi màn hình) */
+.ln{position:relative}
+.pick{position:absolute;left:8px;right:8px;z-index:1;max-height:min(44vh,340px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0f172a2e;padding:4px}
+.pick button{display:grid;width:100%;text-align:left;border:0!important;background:none;border-radius:8px!important;padding:7px 10px!important;min-height:44px!important;font-weight:400!important;color:var(--ink)}
+.pick button.on,.pick button:hover{background:var(--acc-soft)!important}
+.pick b{font-size:14px;font-weight:600}.pick small{font-size:12px;color:var(--mute);grid-column:auto!important}
+.pick p{margin:0;padding:12px;color:var(--mute);font-size:13px}
+.dwrap{display:contents}.dwrap em{display:none}
+@media(max-width:760px){.dwrap{display:block;position:relative}.dwrap em{display:block;position:absolute;left:11px;top:3px;font-style:normal;font-size:10.5px;color:var(--mute);pointer-events:none;z-index:1}.dwrap input{width:100%;padding-top:13px!important}}
+#frm.picking .dact{margin-top:46vh}@media(max-width:760px){dialog .ln input[name=sku]{scroll-margin-top:70px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack tbody td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1937,6 +1953,35 @@ function mCompact(){if(!isPhone()||!['nhap','xuat'].includes(mode))return;const 
   const add=frm.querySelector('.sec [data-add]');if(add){add.textContent='+ Thêm mặt hàng';const box=frm.querySelector('.lines');box.after(add);add.classList.add('madd')}
   stepify(frm)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b&&!b.closest('dialog')&&dlg.open)mCompact()});
+// ---------- ô chọn mã hàng: gõ tên / nhóm / mã, không dấu cũng được (thay danh sách gợi ý của trình duyệt) ----------
+// vd "ipa" → keg IPA, lon IPA · "malt" → các loại malt · "citra" → hop Citra. Vẫn giữ bộ lọc của phiếu (chủ hàng, bia/NVL, bán thành phẩm…).
+const nd=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
+let PK=null;
+function pickClose(){if(PK){PK.box.remove();PK=null}setTimeout(()=>{if(!PK)frm.classList.remove('picking')},400)}
+function pickShow(i){const id=i.getAttribute('list');if(id){i.dataset.dl=id;i.removeAttribute('list')}const dl=document.getElementById(i.dataset.dl||'');if(!dl)return;
+  const tk=nd(i.value).split(/\s+/).filter(Boolean);
+  let rs=[...dl.options].map(o=>{const it=IT.get(o.value);return{v:o.value,t:it?.ten||o.label||o.textContent,n:it?.nhom||'',dv:it?.dvt||'',c:C.sk.get(o.value)?.t||0}});
+  if(tk.length)rs=rs.filter(r=>{const h=nd(r.v+' '+r.t+' '+r.n);if(!tk.every(x=>h.includes(x)))return false;const w=new Set(h.split(/[^a-z0-9]+/));r.s=tk.filter(x=>w.has(x)).length;return true});
+  const q=nd(i.value).trim();rs.sort((a,b)=>(nd(b.v).startsWith(q)-nd(a.v).startsWith(q))||((b.s||0)-(a.s||0))||((b.c>0)-(a.c>0))||b.c-a.c||a.t.localeCompare(b.t));rs=rs.slice(0,40);
+  const row=i.closest('.ln');if(!PK||PK.i!==i){pickClose();const box=document.createElement('div');box.className='pick';row.append(box);PK={i,box,k:0};frm.classList.add('picking');if(isPhone())setTimeout(()=>i.scrollIntoView({block:'start',behavior:'smooth'}),60)}
+  PK.rs=rs;PK.k=Math.min(PK.k,Math.max(0,rs.length-1));PK.box.style.top=(i.offsetTop+i.offsetHeight+4)+'px';
+  PK.box.innerHTML=rs.length?rs.map((r,j)=>`<button type="button" tabindex="-1" data-pk="${j}" class="${j===PK.k?'on':''}"><b>${esc(r.t)}</b><small>${esc(r.v)}${r.n?' · '+esc(r.n):''} · còn ${num(r.c)} ${esc(r.dv)}</small></button>`).join(''):`<p>Không có mã nào khớp "${esc(i.value)}"${frm.dataset.kind?' trong nhóm đang chọn':''}.</p>`}
+function pickSet(r){const i=PK.i;i.value=r.v;pickClose();i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));
+  const row=i.closest('.ln');(row.querySelector('[name=nsx]')||row.querySelector('[name=sl]'))?.focus()}
+frm.addEventListener('focusin',e=>{const i=e.target;if(i.matches('.ln input[name=sku]')&&!i.readOnly)pickShow(i)});
+frm.addEventListener('input',e=>{const i=e.target;if(!i.matches('.ln input[name=sku]')||PK?.i!==i||!e.isTrusted)return;if(IT.has(i.value.trim().toUpperCase())&&PK.rs?.some(r=>r.v===i.value.trim().toUpperCase())){i.value=i.value.trim().toUpperCase();pickClose();return}pickShow(i)},true);
+frm.addEventListener('focusout',e=>{if(PK&&e.target===PK.i)setTimeout(()=>{if(PK&&document.activeElement!==PK.i)pickClose()},180)});
+frm.addEventListener('pointerdown',e=>{if(!PK)return;const b=e.target.closest('[data-pk]');if(b){e.preventDefault();pickSet(PK.rs[+b.dataset.pk])}else if(e.target!==PK.i&&!PK.box.contains(e.target))pickClose()});
+frm.addEventListener('keydown',e=>{if(!PK||e.target!==PK.i)return;const n=PK.rs.length;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();PK.k=(PK.k+(e.key==='ArrowDown'?1:-1)+n)%Math.max(1,n);PK.box.querySelectorAll('[data-pk]').forEach((b,j)=>{b.classList.toggle('on',j===PK.k);if(j===PK.k)b.scrollIntoView({block:'nearest'})})}
+  else if(e.key==='Enter'&&n){e.preventDefault();pickSet(PK.rs[PK.k])}else if(e.key==='Escape'){e.preventDefault();pickClose()}});
+dlg.addEventListener('close',pickClose);
+// phiếu nhập: chỉ cần chọn NGÀY SẢN XUẤT, lô (L+yymmdd) và HSD tự tính — chạm dòng "Lô… · HSD…" để sửa tay
+function dateify(root){for(const i of root.querySelectorAll('.ln.nhap input[name=nsx]'))if(!i.parentNode.classList.contains('dwrap')){const s=document.createElement('span');s.className='dwrap';i.before(s);s.innerHTML='<em>Ngày SX</em>';s.append(i)}}
+new MutationObserver(()=>{if(dlg.open)dateify(frm)}).observe(frm,{childList:true,subtree:true});
+frm.addEventListener('input',e=>{const row=e.target.closest('.ln.nhap');if(!row)return;const lo=val(row,'lo'),hsd=val(row,'hsd'),sm=row.querySelector('small');if(!sm||!val(row,'sku'))return;
+  sm.querySelector('.lohsd')?.remove();sm.insertAdjacentHTML('beforeend',`<span class="lohsd"> · ${lo?'Lô <b>'+esc(lo)+'</b>':'chưa có lô'} · ${hsd?'HSD <b>'+dmy(hsd)+'</b>':'HSD chưa có'} <u>sửa</u></span>`)});
+frm.addEventListener('click',e=>{const s=e.target.closest('.ln.nhap .lohsd');if(s)s.closest('.ln').classList.toggle('man')});
 // ---------- data ----------
 catalog();compute();go();
 (async()=>{
