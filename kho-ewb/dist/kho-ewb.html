@@ -524,6 +524,7 @@ span.nw{white-space:nowrap}td.n{white-space:nowrap}
 .pick .pk-h{margin:4px 0 2px;padding:6px 10px 2px;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;border-top:1px solid var(--line)}
 .pick button.alt b em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--coral);color:var(--navy);margin-left:4px;vertical-align:1px}
 @media(max-width:760px){dialog .f>label:has(select[name=chuhang]){grid-column:1/-1}}
+.pick button b em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--coral);color:var(--navy);margin-left:4px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -2192,15 +2193,15 @@ let PK=null;
 function pickClose(){if(PK){PK.box.remove();PK=null}setTimeout(()=>{if(!PK)frm.classList.remove('picking')},400)}
 function pickShow(i){const id=i.getAttribute('list');if(id){i.dataset.dl=id;i.removeAttribute('list')}const dl=document.getElementById(i.dataset.dl||'');if(!dl)return;
   const tk=nd(i.value).split(/\s+/).filter(Boolean);
-  let rs=[...dl.options].map(o=>{const it=IT.get(o.value);return{v:o.value,t:it?.ten||o.label||o.textContent,n:it?.nhom||'',dv:it?.dvt||'',c:C.sk.get(o.value)?.t||0}});
-  if(tk.length)rs=rs.filter(r=>{const h=nd(r.v+' '+r.t+' '+r.n);if(!tk.every(x=>h.includes(x)))return false;const w=new Set(h.split(/[^a-z0-9]+/));r.s=tk.filter(x=>w.has(x)).length;return true});
+  let rs=[...dl.options].map(o=>{const it=IT.get(o.value),w=chu(o.value);return{v:o.value,t:it?.ten||o.label||o.textContent,n:it?.nhom||'',dv:it?.dvt||'',c:C.sk.get(o.value)?.t||0,o:w==='EW'||w==='MÙA EW'?'':w}});
+  if(tk.length)rs=rs.filter(r=>{const h=nd(r.v+' '+r.t+' '+r.n+' '+r.o);if(!tk.every(x=>h.includes(x)))return false;const w=new Set(h.split(/[^a-z0-9]+/));r.s=tk.filter(x=>w.has(x)).length;return true});
   const q=nd(i.value).trim();rs.sort((a,b)=>(nd(b.v).startsWith(q)-nd(a.v).startsWith(q))||((b.s||0)-(a.s||0))||((b.c>0)-(a.c>0))||b.c-a.c||a.t.localeCompare(b.t));rs=rs.slice(0,40);
   const ow=mode==='nhap'&&frm.elements.chuhang;if(ow&&tk.length){const have=new Set([...dl.options].map(o=>o.value)),cl=frm.elements.loainhap?.value==='btpcl',vals=new Set([...ow.options].map(o=>o.value));
     const alt=[...IT.values()].filter(i=>!have.has(i.sku)&&kindOk(i)&&(cl?isBTPItem(i):!isBTPItem(i))).map(i=>{const o=chu(i.sku),v=o==='MÙA EW'?'EW':o;return{v:i.sku,t:i.ten,n:i.nhom||'',dv:i.dvt||'',c:C.sk.get(i.sku)?.t||0,own:v}})
       .filter(r=>vals.has(r.own)&&r.own!==ow.value&&tk.every(x=>nd(r.v+' '+r.t+' '+r.n+' '+r.own).includes(x))).slice(0,15);rs=rs.concat(alt)}
   const row=i.closest('.ln');if(!PK||PK.i!==i){pickClose();const box=document.createElement('div');box.className='pick';row.append(box);PK={i,box,k:0};frm.classList.add('picking');if(isPhone())setTimeout(()=>i.scrollIntoView({block:'start',behavior:'smooth'}),60)}
   PK.rs=rs;PK.k=Math.min(PK.k,Math.max(0,rs.length-1));PK.box.style.top=(i.offsetTop+i.offsetHeight+4)+'px';
-  PK.box.innerHTML=rs.length?rs.map((r,j)=>`${r.own&&!rs[j-1]?.own?'<p class="pk-h">Hàng của chủ hàng khác · chọn là tự đổi chủ hàng</p>':''}<button type="button" tabindex="-1" data-pk="${j}" class="${j===PK.k?'on':''}${r.own?' alt':''}"><b>${esc(r.t)}${r.own?` <em>${esc(r.own)}</em>`:''}</b><small>${esc(r.v)}${r.n?' · '+esc(r.n):''} · còn ${num(r.c)} ${esc(r.dv)}</small></button>`).join(''):`<p>Không có mã nào khớp "${esc(i.value)}"${frm.dataset.kind?' trong nhóm đang chọn':''}.</p>`}
+  PK.box.innerHTML=rs.length?rs.map((r,j)=>`${r.own&&!rs[j-1]?.own?'<p class="pk-h">Hàng của chủ hàng khác · chọn là tự đổi chủ hàng</p>':''}<button type="button" tabindex="-1" data-pk="${j}" class="${j===PK.k?'on':''}${r.own?' alt':''}"><b>${esc(r.t)}${r.own||r.o?` <em>${esc(r.own||r.o)}</em>`:''}</b><small>${esc(r.v)}${r.n?' · '+esc(r.n):''} · còn ${num(r.c)} ${esc(r.dv)}</small></button>`).join(''):`<p>Không có mã nào khớp "${esc(i.value)}"${frm.dataset.kind?' trong nhóm đang chọn':''}.</p>`}
 function pickSet(r){const i=PK.i;if(r.own&&frm.elements.chuhang){const s=frm.elements.chuhang;s.value=r.own;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}i.value=r.v;pickClose();i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));
   const row=i.closest('.ln');(row.querySelector('[name=nsx]')||row.querySelector('[name=sl]'))?.focus()}
 frm.addEventListener('focusin',e=>{const i=e.target;if(i.matches('.ln input[name=sku]')&&!i.readOnly)pickShow(i)});

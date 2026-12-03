@@ -515,3 +515,4 @@ span.nw{white-space:nowrap}td.n{white-space:nowrap}
 .pick .pk-h{margin:4px 0 2px;padding:6px 10px 2px;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;border-top:1px solid var(--line)}
 .pick button.alt b em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--coral);color:var(--navy);margin-left:4px;vertical-align:1px}
 @media(max-width:760px){dialog .f>label:has(select[name=chuhang]){grid-column:1/-1}}
+.pick button b em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--coral);color:var(--navy);margin-left:4px;vertical-align:1px}
