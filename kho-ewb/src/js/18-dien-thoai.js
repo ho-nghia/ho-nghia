@@ -86,7 +86,7 @@ frm.addEventListener('click',e=>{const b=e.target.closest('.sdn,.sup');if(!b)ret
 frm.addEventListener('input',()=>{if(!isPhone()||!['nhap','xuat'].includes(mode))return;const n=[...frm.querySelectorAll('.lines .ln')].filter(r=>val(r,'sku')).length,s=$('#save');if(s&&!s.disabled)s.textContent=n?`Lưu phiếu · ${n} dòng`:'Lưu phiếu'});
 // gom ngày, số phiếu, PO, ghi chú… vào 1 dòng "Thông tin phiếu" thu gọn
 function mCompact(){if(!isPhone()||!['nhap','xuat'].includes(mode))return;const f=frm.querySelector('.f');if(!f||frm.querySelector('.minfo'))return;
-  const keep=new Set(['kh','tu']),labs=[...f.children].filter(el=>el.tagName==='LABEL'&&!keep.has(el.querySelector('input,select')?.name));
+  const keep=new Set(['kh','tu','chuhang']),labs=[...f.children].filter(el=>el.tagName==='LABEL'&&!keep.has(el.querySelector('input,select')?.name));
   const d=document.createElement('details');d.className='minfo';d.innerHTML='<summary></summary><div class="f"></div>';f.before(d);d.querySelector('.f').append(...labs);
   const sum=()=>{const e=frm.elements,p=[dmy(e.ngay?.value),e.so?.value];if(e.chuhang&&e.chuhang.value!=='EW')p.push(e.chuhang.value);if(e.loainhap&&e.loainhap.value!=='tp'&&e.loainhap.closest('label').style.display!=='none')p.push(e.loainhap.selectedOptions[0].text.split('(')[0].trim());
     d.querySelector('summary').innerHTML=`<span>${esc(p.filter(Boolean).join(' · '))}</span><em>Sửa ▾</em>`};sum();d.addEventListener('input',sum);d.addEventListener('change',sum);
@@ -105,10 +105,13 @@ function pickShow(i){const id=i.getAttribute('list');if(id){i.dataset.dl=id;i.re
   let rs=[...dl.options].map(o=>{const it=IT.get(o.value);return{v:o.value,t:it?.ten||o.label||o.textContent,n:it?.nhom||'',dv:it?.dvt||'',c:C.sk.get(o.value)?.t||0}});
   if(tk.length)rs=rs.filter(r=>{const h=nd(r.v+' '+r.t+' '+r.n);if(!tk.every(x=>h.includes(x)))return false;const w=new Set(h.split(/[^a-z0-9]+/));r.s=tk.filter(x=>w.has(x)).length;return true});
   const q=nd(i.value).trim();rs.sort((a,b)=>(nd(b.v).startsWith(q)-nd(a.v).startsWith(q))||((b.s||0)-(a.s||0))||((b.c>0)-(a.c>0))||b.c-a.c||a.t.localeCompare(b.t));rs=rs.slice(0,40);
+  const ow=mode==='nhap'&&frm.elements.chuhang;if(ow&&tk.length){const have=new Set([...dl.options].map(o=>o.value)),cl=frm.elements.loainhap?.value==='btpcl',vals=new Set([...ow.options].map(o=>o.value));
+    const alt=[...IT.values()].filter(i=>!have.has(i.sku)&&kindOk(i)&&(cl?isBTPItem(i):!isBTPItem(i))).map(i=>{const o=chu(i.sku),v=o==='MÙA EW'?'EW':o;return{v:i.sku,t:i.ten,n:i.nhom||'',dv:i.dvt||'',c:C.sk.get(i.sku)?.t||0,own:v}})
+      .filter(r=>vals.has(r.own)&&r.own!==ow.value&&tk.every(x=>nd(r.v+' '+r.t+' '+r.n+' '+r.own).includes(x))).slice(0,15);rs=rs.concat(alt)}
   const row=i.closest('.ln');if(!PK||PK.i!==i){pickClose();const box=document.createElement('div');box.className='pick';row.append(box);PK={i,box,k:0};frm.classList.add('picking');if(isPhone())setTimeout(()=>i.scrollIntoView({block:'start',behavior:'smooth'}),60)}
   PK.rs=rs;PK.k=Math.min(PK.k,Math.max(0,rs.length-1));PK.box.style.top=(i.offsetTop+i.offsetHeight+4)+'px';
-  PK.box.innerHTML=rs.length?rs.map((r,j)=>`<button type="button" tabindex="-1" data-pk="${j}" class="${j===PK.k?'on':''}"><b>${esc(r.t)}</b><small>${esc(r.v)}${r.n?' · '+esc(r.n):''} · còn ${num(r.c)} ${esc(r.dv)}</small></button>`).join(''):`<p>Không có mã nào khớp "${esc(i.value)}"${frm.dataset.kind?' trong nhóm đang chọn':''}.</p>`}
-function pickSet(r){const i=PK.i;i.value=r.v;pickClose();i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));
+  PK.box.innerHTML=rs.length?rs.map((r,j)=>`${r.own&&!rs[j-1]?.own?'<p class="pk-h">Hàng của chủ hàng khác · chọn là tự đổi chủ hàng</p>':''}<button type="button" tabindex="-1" data-pk="${j}" class="${j===PK.k?'on':''}${r.own?' alt':''}"><b>${esc(r.t)}${r.own?` <em>${esc(r.own)}</em>`:''}</b><small>${esc(r.v)}${r.n?' · '+esc(r.n):''} · còn ${num(r.c)} ${esc(r.dv)}</small></button>`).join(''):`<p>Không có mã nào khớp "${esc(i.value)}"${frm.dataset.kind?' trong nhóm đang chọn':''}.</p>`}
+function pickSet(r){const i=PK.i;if(r.own&&frm.elements.chuhang){const s=frm.elements.chuhang;s.value=r.own;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}i.value=r.v;pickClose();i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));
   const row=i.closest('.ln');(row.querySelector('[name=nsx]')||row.querySelector('[name=sl]'))?.focus()}
 frm.addEventListener('focusin',e=>{const i=e.target;if(i.matches('.ln input[name=sku]')&&!i.readOnly)pickShow(i)});
 frm.addEventListener('input',e=>{const i=e.target;if(!i.matches('.ln input[name=sku]')||PK?.i!==i||!e.isTrusted)return;if(IT.has(i.value.trim().toUpperCase())&&PK.rs?.some(r=>r.v===i.value.trim().toUpperCase())){i.value=i.value.trim().toUpperCase();pickClose();return}pickShow(i)},true);
@@ -118,6 +121,7 @@ frm.addEventListener('keydown',e=>{if(!PK||e.target!==PK.i)return;const n=PK.rs.
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();PK.k=(PK.k+(e.key==='ArrowDown'?1:-1)+n)%Math.max(1,n);PK.box.querySelectorAll('[data-pk]').forEach((b,j)=>{b.classList.toggle('on',j===PK.k);if(j===PK.k)b.scrollIntoView({block:'nearest'})})}
   else if(e.key==='Enter'&&n){e.preventDefault();pickSet(PK.rs[PK.k])}else if(e.key==='Escape'){e.preventDefault();pickClose()}});
 dlg.addEventListener('close',pickClose);
+frm.addEventListener('input',e=>{if(PK&&['chuhang','loainhap'].includes(e.target.name))setTimeout(()=>{if(PK)pickShow(PK.i)},0)});
 // phiếu nhập: chỉ cần chọn NGÀY SẢN XUẤT, lô (L+yymmdd) và HSD tự tính — chạm dòng "Lô… · HSD…" để sửa tay
 function dateify(root){for(const i of root.querySelectorAll('.ln.nhap input[name=nsx]'))if(!i.parentNode.classList.contains('dwrap')){const s=document.createElement('span');s.className='dwrap';i.before(s);s.innerHTML='<em>Ngày SX</em>';s.append(i)}}
 new MutationObserver(()=>{if(dlg.open)dateify(frm)}).observe(frm,{childList:true,subtree:true});
