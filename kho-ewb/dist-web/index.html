@@ -522,6 +522,32 @@ span.nw{white-space:nowrap}td.n{white-space:nowrap}
 @media(max-width:760px){dialog .f>label:has(select[name=chuhang]){grid-column:1/-1}}
 .pick button b em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--coral);color:var(--navy);margin-left:4px;vertical-align:1px}
 dialog .f label:has(>input[name=sku]){position:relative}
+/* ===== Sổ nhập / xuất / hủy trên điện thoại: mỗi dòng 1 thẻ gọn ===== */
+@media(max-width:760px){
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .scroll{max-height:none!important;overflow:visible}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) #view>.note{font-size:12.5px}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:3px 12px;padding:10px 12px!important;border-bottom:1px solid var(--line)}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td{display:block!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:12.5px;color:var(--mute);text-align:left!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;position:static!important;order:10}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td::before{content:none!important}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:empty,body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="NSX"]{display:none!important}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Tên hàng"]{order:1;flex:1 1 calc(100% - 120px);font-size:14.5px;font-weight:600;color:var(--ink);white-space:normal}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Số lượng"]{order:2;margin-left:auto;font-size:18px;font-weight:800;color:var(--ink)}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="ĐVT"]{order:3;font-size:12px}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Mã SKU"]{order:4;flex-basis:auto;color:var(--ink);font-weight:500}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:is([data-l="Lô"],[data-l="HSD"],[data-l="Keg lẻ"],[data-l="PO"])::before{content:attr(data-l) " "!important;display:inline!important;float:none!important;width:auto!important;margin:0!important;color:var(--mute)}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Lô"]{order:5;color:var(--ink)}body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="HSD"]{order:6}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:is([data-l="Số phiếu"],[data-l="Số BB"]){order:7;color:var(--ink);font-weight:600}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Ngày"]{order:8}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:is([data-l="Khách hàng"],[data-l="Nhập từ"],[data-l="Người duyệt"]){order:9;color:var(--ink)}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:is([data-l="Khách hàng"])::before{content:"→ "!important;display:inline!important;float:none!important;width:auto!important;margin:0!important}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:is([data-l="Nhập từ"])::before{content:"từ "!important;display:inline!important;float:none!important;width:auto!important;margin:0!important}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Loại"]{order:11}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:is([data-l="Lý do"],[data-l="Lý do nhập"]){order:12;flex:1 1 0;min-width:0;font-style:italic}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:last-child:not([data-l]){order:13;margin-left:auto}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td:has(>.act){order:13;margin-left:auto}
+ body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr .act button{min-height:30px!important;padding:0 12px!important;font-size:12.5px!important}
+}
+@media(max-width:760px){body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Loại"]{display:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
