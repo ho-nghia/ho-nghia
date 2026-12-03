@@ -33,7 +33,11 @@ kho-ewb/
         15-ban-thanh-pham-dan-nhan.js  phiếu nhập BTP, BTP chai/lon, phiếu dán nhãn / đóng thùng
         16-bia-hu.js                   bia hư: tách khỏi xuất, nút Báo hư
         17-vo-keg.js                   quản lý vỏ keg
-        99-khoi-dong.js                kết nối cơ sở dữ liệu, tải dữ liệu, khởi động
+        18-dien-thoai.js               điện thoại: trang chủ nút lớn, tra cứu nhanh, hình tank, menu dưới
+        19-menu-trai.js                menu trái: biểu tượng + số đếm
+        20-phieu-gon.js                phiếu nhập/xuất gọn trên điện thoại (nút −/+, ngày SX → lô)
+        21-o-chon-ma.js                ô chọn mã: tìm theo tên/nhóm/mã/chủ hàng, không dấu
+        99-khoi-dong.js                kết nối cơ sở dữ liệu, tải dữ liệu (gộp nhiều thay đổi thành 1 lần vẽ lại), khởi động
 ```
 
 Toàn bộ JS chạy trong **một khối `{ … }` chung** (ghép theo thứ tự tên file), nên các file dùng chung biến với nhau.
