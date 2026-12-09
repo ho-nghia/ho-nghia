@@ -548,6 +548,7 @@ dialog .f label:has(>input[name=sku]){position:relative}
  body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr .act button{min-height:30px!important;padding:0 12px!important;font-size:12.5px!important}
 }
 @media(max-width:760px){body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Loại"]{display:none!important}}
+@media(max-width:760px){dialog .ln:is(.ra,.ct,.tt){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;grid-template-areas:"sku sku rm" "st st st" "info info info";gap:6px;padding:8px!important}dialog .ln:is(.ra,.ct,.tt)>input[name=sl]{grid-area:st}}
 </style>
 </head>
 <body>
