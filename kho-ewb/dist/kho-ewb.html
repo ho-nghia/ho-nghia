@@ -549,6 +549,7 @@ dialog .f label:has(>input[name=sku]){position:relative}
 }
 @media(max-width:760px){body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Loại"]{display:none!important}}
 @media(max-width:760px){dialog .ln:is(.ra,.ct,.tt){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;grid-template-areas:"sku sku rm" "st st st" "info info info";gap:6px;padding:8px!important}dialog .ln:is(.ra,.ct,.tt)>input[name=sl]{grid-area:st}}
+.mmenu button{display:flex;justify-content:space-between;align-items:center;gap:6px}.mcnt{font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:2px 7px;border-radius:99px;background:var(--paper)}.mcnt.bad{background:#e5484d;color:#fff}.mcnt.soon{background:var(--coral);color:var(--navy)}.mcnt.ok{background:var(--mint);color:var(--navy)}
 </style>
 </head>
 <body>
@@ -1998,13 +1999,28 @@ FORMS.dannhan=c=>{const bt=[...IT.values()].filter(i=>isBTPItem(i)&&tonOf(i.sku)
   <label>Số chai/lon mỗi thùng<input type="number" name="pack" min="1" step="1"></label><label>Số thùng<input type="number" name="thung" min="0" step="1"></label>
   <label>Lô thành phẩm<input name="lotp" placeholder="Mặc định = lô bán thành phẩm"></label><label>HSD<input type="date" name="hsd"></label></div></section></div>
  <p class="hint" id="dnHint" style="margin-top:8px">${bt.length?'':'<span class="t-soon">Chưa có bán thành phẩm chai/lon nào còn tồn. Chiết chai/lon từ tank trước.</span>'}</p>
- ${block('xuat','Bao bì dùng (nhãn, thùng carton…) – không bắt buộc',0)}
+ ${block('xuat','Xuất nhãn & thùng carton',0)}<p class="hint" style="margin:2px 0 0">Tự điền nhãn (1 nhãn / chai-lon) và thùng carton (1 thùng / thùng thành phẩm) khi chọn mã thùng. Sửa hoặc xóa được.</p>
  <div class="sum" id="sum"></div><datalist id="dntp"></datalist>${skuList()}`};
 function dnCalc(){const fe=frm.elements,b=IT.get(fe.btp.value),L=fe.btplo.value?C.lots.find(l=>l.sku===fe.btp.value&&l.lo===fe.btplo.value):null,pack=+fe.pack.value||0,th=+fe.thung.value||0,hong=+fe.hong.value||0,can=L?L.t:(b?tonOf(b.sku):0);
   return{b,L,pack,th,hong,dung:th*pack,tru:th*pack+hong,can,du:r3(can-th*pack-hong)}}
 function dnSum(){const c=dnCalc(),box=$('#sum');if(!box)return;if(!c.b){box.innerHTML='';return}
   box.innerHTML=`<div><b>${num(c.can)}</b>${esc(c.b.dvt||'chai')} đang có${c.L?' (lô '+esc(c.L.lo)+')':''}</div><div><b>${num(c.dung)}</b>Đóng vào ${num(c.th)} thùng</div><div><b>${num(c.hong)}</b>Hỏng / vỡ</div><div class="${c.du<0?'badv':''}"><b>${num(c.du)}</b>Còn lại bán thành phẩm</div>`}
 ONOPEN.dannhan=c=>{dnSum()};
+// gợi ý bao bì: nhãn cùng loại bia (1 nhãn / chai-lon), thùng carton cùng quy cách (1 thùng / thùng thành phẩm)
+const dnSameOwn=(a,b)=>{const x=ownI(a),y=ownI(b),n=v=>v==='MÙA EW'?'EW':v;return n(x)===n(y)};
+function dnPick(tp,kind,pack){const tk=tokOf(tp.ten),ml=mlOf(tp),c=contOf(tp);let best=null,bs=0;
+  for(const i of IT.values()){if(BIA.has(i.nhom))continue;const t=flN(i.ten);if(kind==='nhan'?!t.startsWith('nhan'):!t.includes('thung'))continue;if(!dnSameOwn(tp,i))continue;
+    let s=0,n=0;for(const w of tokOf(i.ten))if(tk.has(w)){n++;s+=kind==='nhan'?3:1}if(kind==='nhan'&&n*2<tk.size)continue;
+    if(kind==='thung'){if(c&&t.includes(c))s+=2;if(ml&&t.includes(ml+'ml'))s+=2;if(pack&&(t.includes(pack+' pack')||t.includes('lon '+pack)))s+=2}else if(ml&&t.includes(ml+'ml'))s+=1;
+    if(s>bs){bs=s;best=i}}
+  return kind==='nhan'&&bs<3?null:best}
+function dnBB(){const c=dnCalc(),tp=IT.get((frm.elements.tp?.value||'').trim()),box=$('#L-xuat');if(!box)return;
+  for(const r of [...box.children])if(r.dataset.auto&&!r.dataset.man)r.remove();
+  if(!tp||!(c.th>0))return;const want=[];const nh=dnPick(tp,'nhan'),th=dnPick(tp,'thung',c.pack);
+  if(nh)want.push([nh.sku,c.dung]);if(th)want.push([th.sku,c.th]);
+  for(const[sku,sl]of want){if([...box.children].some(r=>val(r,'sku')===sku))continue;const row=addLine('xuat');row.dataset.auto=1;
+    const a=row.querySelector('[name=sku]');a.value=sku;a.dispatchEvent(new Event('input',{bubbles:true}));const q=row.querySelector('[name=sl]');q.value=sl;q.dispatchEvent(new Event('input',{bubbles:true}))}}
+frm.addEventListener('input',e=>{if(mode!=='dannhan'||!e.isTrusted)return;const r=e.target.closest('#L-xuat .ln');if(r)r.dataset.man=1},true);
 ONINPUT.dannhan=e=>{const t=e.target,fe=frm.elements;
   if(t.name==='btp'){const sku=t.value,ls=C.lots.filter(l=>l.sku===sku&&l.t>0).sort((a,b)=>(a.hsd||'9').localeCompare(b.hsd||'9'));
     fe.btplo.innerHTML=ls.map(l=>`<option value="${esc(l.lo)}">${esc(l.lo)} · còn ${num(l.t)} · HSD ${dmy(l.hsd)}</option>`).join('')||'<option value="">—</option>';
@@ -2017,6 +2033,7 @@ ONINPUT.dannhan=e=>{const t=e.target,fe=frm.elements;
   if(t.name==='hsd')t.dataset.man=1;
   if(['btp','btplo','tp','pack'].includes(t.name)&&!fe.thung.dataset.man){const c=dnCalc();if(c.pack>0)fe.thung.value=Math.floor(c.can/c.pack)||''}
   if(t.name==='thung')t.dataset.man=1;
+  if(['btp','btplo','tp','pack','thung','hong'].includes(t.name))dnBB();
   dnSum()};
 SUBMIT.dannhan=async(fd,save)=>{const c=dnCalc(),tp=IT.get(fd.tp);if(!c.b)throw'Chọn mã bán thành phẩm.';if(isBia(c.b.sku)&&!fd.btplo)throw'Chọn lô bán thành phẩm.';
   if(!tp)throw'Chọn mã thùng thành phẩm.';if(isKeg(tp.sku)||isBTPItem(tp))throw'Mã thành phẩm phải là thùng chai/lon (không phải keg hay bán thành phẩm).';
@@ -2183,7 +2200,7 @@ $('#msheet').addEventListener('click',e=>{if(e.target.closest('[data-mclose]'))m
 $('#mplus').addEventListener('click',()=>{if(!S.write||!S.db){msg('Bạn chỉ có quyền xem.');return}
   mOpen(`<h3>Tạo phiếu mới</h3><div class="mqa big">${MACT.map(mAct).join('')}</div><div class="mqa">${[['san','','San bia','⇄','#e0f2fe'],['chiet','','Chiết bồn','🛢️','#fef9c3'],['dannhan','','Dán nhãn','🏷️','#fce7f3'],['huy','','Hủy hàng','✕','#fee2e2']].map(([m,k,t,ic,bg])=>`<button type="button" class="mq-a" data-new="${m}"><i style="background:${bg}">${ic}</i>${t}</button>`).join('')}</div>`)});
 $('#mmenu').addEventListener('click',()=>{let h='<h3>Tất cả chức năng</h3><div class="mmenu">';
-  for(const el of $('#tabs').children)h+=el.tagName==='P'?`</div><p class="mgrp">${esc(el.textContent)}</p><div class="mmenu">`:`<button type="button" data-go="${esc(el.dataset.v)}" class="${el.dataset.v===view?'on':''}">${esc(el.textContent)}</button>`;
+  for(const el of $('#tabs').children)h+=el.tagName==='P'?`</div><p class="mgrp">${esc(el.textContent)}</p><div class="mmenu">`:`<button type="button" data-go="${esc(el.dataset.v)}" class="${el.dataset.v===view?'on':''}">${esc(el.querySelector('.tl')?.textContent||el.textContent)}${(c=>c&&!c.hidden?`<span class="mcnt ${c.className.replace('cnt','').trim()}">${esc(c.textContent)}</span>`:'')(el.querySelector('.cnt'))}</button>`;
   h+='</div><p class="mgrp">Khác</p><div class="mmenu"><button type="button" data-mclick="theme">'+esc($('#theme').textContent)+'</button>';
   if(!$('#exp').hidden)h+='<button type="button" data-mclick="exp">Tải Excel toàn bộ</button>';
   if($('#ewbUsers'))h+='<button type="button" data-mclick="ewbUsers">Người dùng & sao lưu</button>';

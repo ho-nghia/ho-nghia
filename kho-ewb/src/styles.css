@@ -540,3 +540,4 @@ dialog .f label:has(>input[name=sku]){position:relative}
 }
 @media(max-width:760px){body:is([data-v=nhap],[data-v=xuat],[data-v=huy]) .stack tbody tr>td[data-l="Loại"]{display:none!important}}
 @media(max-width:760px){dialog .ln:is(.ra,.ct,.tt){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;grid-template-areas:"sku sku rm" "st st st" "info info info";gap:6px;padding:8px!important}dialog .ln:is(.ra,.ct,.tt)>input[name=sl]{grid-area:st}}
+.mmenu button{display:flex;justify-content:space-between;align-items:center;gap:6px}.mcnt{font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:2px 7px;border-radius:99px;background:var(--paper)}.mcnt.bad{background:#e5484d;color:#fff}.mcnt.soon{background:var(--coral);color:var(--navy)}.mcnt.ok{background:var(--mint);color:var(--navy)}

@@ -68,7 +68,7 @@ $('#msheet').addEventListener('click',e=>{if(e.target.closest('[data-mclose]'))m
 $('#mplus').addEventListener('click',()=>{if(!S.write||!S.db){msg('Bạn chỉ có quyền xem.');return}
   mOpen(`<h3>Tạo phiếu mới</h3><div class="mqa big">${MACT.map(mAct).join('')}</div><div class="mqa">${[['san','','San bia','⇄','#e0f2fe'],['chiet','','Chiết bồn','🛢️','#fef9c3'],['dannhan','','Dán nhãn','🏷️','#fce7f3'],['huy','','Hủy hàng','✕','#fee2e2']].map(([m,k,t,ic,bg])=>`<button type="button" class="mq-a" data-new="${m}"><i style="background:${bg}">${ic}</i>${t}</button>`).join('')}</div>`)});
 $('#mmenu').addEventListener('click',()=>{let h='<h3>Tất cả chức năng</h3><div class="mmenu">';
-  for(const el of $('#tabs').children)h+=el.tagName==='P'?`</div><p class="mgrp">${esc(el.textContent)}</p><div class="mmenu">`:`<button type="button" data-go="${esc(el.dataset.v)}" class="${el.dataset.v===view?'on':''}">${esc(el.textContent)}</button>`;
+  for(const el of $('#tabs').children)h+=el.tagName==='P'?`</div><p class="mgrp">${esc(el.textContent)}</p><div class="mmenu">`:`<button type="button" data-go="${esc(el.dataset.v)}" class="${el.dataset.v===view?'on':''}">${esc(el.querySelector('.tl')?.textContent||el.textContent)}${(c=>c&&!c.hidden?`<span class="mcnt ${c.className.replace('cnt','').trim()}">${esc(c.textContent)}</span>`:'')(el.querySelector('.cnt'))}</button>`;
   h+='</div><p class="mgrp">Khác</p><div class="mmenu"><button type="button" data-mclick="theme">'+esc($('#theme').textContent)+'</button>';
   if(!$('#exp').hidden)h+='<button type="button" data-mclick="exp">Tải Excel toàn bộ</button>';
   if($('#ewbUsers'))h+='<button type="button" data-mclick="ewbUsers">Người dùng & sao lưu</button>';
